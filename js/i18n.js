@@ -23,12 +23,6 @@ function updateMfrSelectLabels() {
   if (opts[2]) opts[2].text = "Advanced Bionics (16 " + lbl + ")";
   if (opts[3]) opts[3].text = "Cochlear (22 " + lbl + ")";
 }
-const README_URLS = {
-  de: "https://github.com/mviereck/ci-sound-balancing/blob/main/README_de.md",
-  en: "https://github.com/mviereck/ci-sound-balancing/blob/main/README_en.md",
-  fr: "https://github.com/mviereck/ci-sound-balancing/blob/main/README_fr.md",
-  es: "https://github.com/mviereck/ci-sound-balancing/blob/main/README_es.md",
-};
 
 function applyLang() {
   lang = document.getElementById("langSelect").value;
@@ -48,11 +42,6 @@ function applyLang() {
     const k = el.getAttribute('data-t-title');
     if (k && t(k)) el.setAttribute('title', t(k));
   });
-  const manualLink = document.getElementById("introManualLink");
-  if (manualLink) {
-    manualLink.textContent = t("introManualLink");
-    manualLink.href = README_URLS[lang] || README_URLS.en;
-  }
   const s = (id, k) => {
     const e = document.getElementById(id);
     if (e) e.textContent = t(k);
@@ -109,6 +98,7 @@ function applyLang() {
   // applyLang; deckt auch die in 2a entfernten Box-Updates ab).
   if (typeof plSyncUI === "function") plSyncUI();
   if (typeof AWG_renderSelects === "function") AWG_renderSelects();
+  if (typeof _introMdInvalidate === "function") _introMdInvalidate();
   try {
     localStorage.setItem("ci-lb-lang", lang);
   } catch (e) {}

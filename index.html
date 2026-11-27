@@ -137,9 +137,10 @@
         'js/mobile.js', 'js/touch-ctrl.js', 'js/i18n.js',
         'i18n/de.js', 'i18n/en.js', 'i18n/fr.js', 'i18n/es.js', 'i18n/langnames.js',
         'js/dependency-lock.js', 'js/info-icon.js',
+        'vendors/marked/marked.umd.js',
         'js/core.js', 'js/audiopath.js', 'js/state-side.js', 'js/audio-source.js', 'assets/audio-embed/noises.js', 'js/richtone-profiles.js', 'js/citest-profiles.js', 'js/audio.js',
         'js/ui-implant.js', 'js/freq-table.js', 'js/data/implant-baender.js', 'js/data/cochlear-fats.js', 'js/implant-validate.js', 'js/tone-popup.js', 'js/sampler-keyboard.js', 'js/test-ui.js', 'js/test.js', 'js/freqmatch.js',
-        'js/results.js', 'js/chart.js', 'js/save-schema.js', 'js/file.js', 'js/print.js', 'js/print-md.js', 'js/tab-print.js', 'js/tabs-eq.js', 'js/levels.js',
+        'js/results.js', 'js/chart.js', 'js/save-schema.js', 'js/file.js', 'js/print.js', 'js/print-md.js', 'js/tab-print.js', 'js/tabs-eq.js', 'js/mddoc.js', 'js/levels.js',
         'vendors/rubberband-wasm/dist/index.umd.min.js',
         'js/rubberband-loader.js',
         'js/smplr-loader.js',
@@ -227,56 +228,38 @@
 
       <!-- ===== INTRO ===== -->
       <div id="panel-intro" class="panel active">
-        <div class="card">
-          <h2 data-t="introTitle"></h2>
-          <p
-            style="
-              font-size: 0.88em;
-              color: var(--text);
-              margin-bottom: 14px;
-            "
-            data-t="introDesc"
-          ></p>
-          <p style="margin-bottom: 14px">
-            <a
-              id="introManualLink"
-              href="https://github.com/mviereck/ci-sound-balancing/blob/main/README_de.md"
-              target="_blank"
-              rel="noopener"
-            ></a>
-          </p>
-          <h3 data-t="introWhat"></h3>
-          <div
-            style="
-              font-size: 0.86em;
-              color: var(--text);
-              margin-bottom: 14px;
-            "
-            data-t="introFlowDesc"
-          ></div>
-          <div class="explain explain-warn" data-t="introWarn"></div>
-          <h3 style="margin-top: 14px" data-t="introAudio"></h3>
-          <p
-            style="font-size: 0.86em; color: var(--text)"
-            data-t="introAudioDesc"
-          ></p>
+        <div class="subtabs">
+          <button class="subtab active" data-subtab="kurz" data-parent="intro" data-t="introSubKurz"></button>
+          <button class="subtab" data-subtab="lang" data-parent="intro" data-t="introSubLang"></button>
         </div>
 
-        <div class="card support-card-call card-support-hint">
-          <h3 class="intro-support-title" data-t="introSupportTitle"></h3>
-          <p data-t="introSupportText"></p>
-          <p>
-            <span data-t="introSupportLinkIntro"></span>
-            <button type="button" class="link-btn" onclick="switchTab('unterstuetzung'); window.scrollTo(0,0);" data-t="introSupportLinkBtn"></button>
-          </p>
+        <div id="subpanel-intro-kurz" class="subpanel active">
+          <div class="card">
+            <div id="introKurzMd"></div>
+          </div>
+
+          <div class="card support-card-call card-support-hint">
+            <h3 class="intro-support-title" data-t="introSupportTitle"></h3>
+            <p data-t="introSupportText"></p>
+            <p>
+              <span data-t="introSupportLinkIntro"></span>
+              <button type="button" class="link-btn" onclick="switchTab('unterstuetzung'); window.scrollTo(0,0);" data-t="introSupportLinkBtn"></button>
+            </p>
+          </div>
+
+          <div class="card card-feedback-hint">
+            <h3 data-t="introFeedbackTitle"></h3>
+            <p>
+              <span data-t="introFeedbackText"></span>
+              <button type="button" class="link-btn" onclick="switchTab('unterstuetzung'); window.scrollTo(0,0);" data-t="introSupportLinkBtn"></button>
+            </p>
+          </div>
         </div>
 
-        <div class="card card-feedback-hint">
-          <h3 data-t="introFeedbackTitle"></h3>
-          <p>
-            <span data-t="introFeedbackText"></span>
-            <button type="button" class="link-btn" onclick="switchTab('unterstuetzung'); window.scrollTo(0,0);" data-t="introSupportLinkBtn"></button>
-          </p>
+        <div id="subpanel-intro-lang" class="subpanel">
+          <div class="card">
+            <div id="introLangMd"></div>
+          </div>
         </div>
       </div>
 

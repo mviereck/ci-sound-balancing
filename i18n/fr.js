@@ -53,6 +53,8 @@ Object.assign(L.fr, {
       "Utilisez si possible un programme d'IC sans filtre vocal, qui corresponde par ailleurs à votre programme principal. Les filtres vocaux ont tendance à déformer les sons. Connectez votre IC en Bluetooth pour des sons aussi clairs que possible.",
     introManualLink: "→ Mode d'emploi détaillé",
     introAudio: "Pour votre audiologiste",
+    introSubKurz: "Bref",
+    introSubLang: "Détaillé",
     tabPlayer: "Player",
     tabSTB: "Balance stéréo",
     tabLTZ: "Latence",

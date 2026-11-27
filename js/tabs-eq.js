@@ -65,6 +65,9 @@ function _switchSubtabInternal(parent, subtab) {
       if (typeof updateTabLockState === "function") updateTabLockState();
     }
   }
+  if (parent === "intro") {
+    _introRenderMd(subtab);
+  }
   // BA 163: pro Browser-Tab
   try { sessionStorage.setItem("ci-lb-subtab-" + parent, subtab); } catch (e) {}
   if (!_suppressHashPush) history.pushState(null, "", "#" + parent + ":" + subtab);
@@ -464,6 +467,30 @@ function updLatApplyBtn() {
   if (typeof plApplyLatency === "undefined") return;
   styleToggleBtn("plLatApplyBtn", plApplyLatency, "plLatName");
   if (typeof plUpdLatLock === "function") plUpdLatLock();
+}
+
+// ============================================================
+// INTRO-SUB-REITER: MARKDOWN LAZY RENDERN
+// ============================================================
+const _introMdDone = {};
+function _introRenderMd(subtab) {
+  if (_introMdDone[subtab]) return;
+  const map = { kurz: ["intro-kurz", "introKurzMd"],
+                lang: ["intro-lang", "introLangMd"] };
+  const pair = map[subtab];
+  if (!pair) return;
+  const el = document.getElementById(pair[1]);
+  if (el && typeof mdRenderDoc === "function") {
+    mdRenderDoc(pair[0], el);
+    _introMdDone[subtab] = true;
+  }
+}
+
+function _introMdInvalidate() {
+  const vorher = Object.keys(_introMdDone);
+  for (const k of vorher) delete _introMdDone[k];
+  const aktiv = document.querySelector('.subtab.active[data-parent="intro"]');
+  if (aktiv) _introRenderMd(aktiv.dataset.subtab);
 }
 
 // ============================================================

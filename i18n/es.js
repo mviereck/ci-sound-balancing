@@ -53,6 +53,8 @@ Object.assign(L.es, {
       "En lo posible, utilice un programa de IC sin filtros de voz que por lo demás corresponda a su programa principal. Los filtros de voz tienden a distorsionar los tonos. Conecte su IC por Bluetooth para obtener tonos lo más claros posible.",
     introManualLink: "→ Manual de uso detallado",
     introAudio: "Para su audiólogo",
+    introSubKurz: "Breve",
+    introSubLang: "Detallado",
     tabPlayer: "Reproductor",
     tabSTB: "Balance estéreo",
     tabLTZ: "Latencia",

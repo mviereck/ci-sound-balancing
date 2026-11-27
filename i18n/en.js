@@ -53,6 +53,8 @@ Object.assign(L.en, {
       "If possible, use a CI program without speech filters that otherwise matches your main program. Speech filters tend to distort tones. Connect your CI via Bluetooth for the clearest possible sound.",
     introManualLink: "→ Detailed user manual",
     introAudio: "For your audiologist",
+    introSubKurz: "Short",
+    introSubLang: "Detailed",
     tabPlayer: "Player",
     tabSTB: "Stereo balance",
     tabLTZ: "Latency",

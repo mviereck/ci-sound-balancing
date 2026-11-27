@@ -22,6 +22,8 @@ Object.assign(L.de, {
       "Verwenden Sie möglichst ein CI-Programm ohne Sprachfilter, das ansonsten Ihrem Hauptprogramm entspricht. Sprachfilter neigen dazu, Töne zu verfälschen. Verbinden Sie Ihr CI mit Bluetooth für möglichst klare Töne.",
     introManualLink: "→ Ausführliche Bedienungsanleitung",
     introAudio: "Für Ihren Audiologen",
+    introSubKurz: "Kurz",
+    introSubLang: "Ausführlich",
     tabPlayer: "Player",
     tabSTB: "Stereo-Balance",
     tabLTZ: "Latenz",
