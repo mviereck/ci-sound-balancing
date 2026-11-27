@@ -2081,4 +2081,5 @@ Object.assign(L.de, {
     AWGchk_pleaseCheck: "Bitte prüfen Sie die Einstellung.",
     cancel: "Abbrechen",
     close: "Schließen",
+    dokuBack: "← Zurück",
 });

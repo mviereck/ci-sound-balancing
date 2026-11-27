@@ -75,6 +75,27 @@ function _mddocWireLinks(rootEl) {
   });
 }
 
+// Dokument-Viewer: oeffnet ein Nicht-Reiter-Dokument im Panel panel-doku.
+// Merkt sich den vorher aktiven Reiter fuer den Zurueck-Weg.
+let _mddocPrevTab = "intro";
+function mddocOpenViewer(name) {
+  const aktiv = document.querySelector(".tab.active");
+  if (aktiv && aktiv.dataset.tab) _mddocPrevTab = aktiv.dataset.tab;
+  // Panel direkt aktivieren (panel-doku hat keinen Reiter-Button).
+  document.querySelectorAll(".panel").forEach((p) => {
+    p.classList.toggle("active", p.id === "panel-doku");
+  });
+  document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+  const el = document.getElementById("dokuViewerMd");
+  if (el) mdRenderDoc(name, el);
+  if (typeof window !== "undefined") window.scrollTo(0, 0);
+}
+
+// Zurueck zum vorher aktiven Reiter.
+function mddocViewerBack() {
+  if (typeof switchTab === "function") switchTab(_mddocPrevTab);
+}
+
 // Loest ein cimbel:-Ziel auf. Reiter -> switchTab/switchSubtab.
 // Sonst -> Dokument im Dokument-Viewer (mddocOpenViewer, kommt in BA 728;
 // hier Fallback-Warnung, falls noch nicht vorhanden).

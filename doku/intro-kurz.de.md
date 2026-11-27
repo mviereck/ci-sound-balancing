@@ -64,3 +64,8 @@ live hören, wenn Sie gleichzeitig ein Audio abspielen.
 Die Ergebnisse können im Reiter Laden/Speichern ausgedruckt werden. Der Ausdruck
 enthält die Meßergebnisse, Ihre gewünschten Korrekturen und die resultierenden
 Equalizer-Werte.
+
+## USB-Stick
+
+Eine Anleitung, CImbel als bootfähigen USB-Stick einzurichten, finden Sie hier:
+[USB-Stick-Anleitung](cimbel:usb-anleitung).

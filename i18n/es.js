@@ -1973,4 +1973,5 @@ Object.assign(L.es, {
     zuErrTooFewSentences: "Demasiado pocas frases en el ZIP (se requieren al menos 30).",
     zuErrNotMatrix: "El ZIP no contiene material de prueba matricial válido.",
     zuErrNoAudio: "No se encontraron archivos de audio en el ZIP.",
+    dokuBack: "← Volver",
 });

@@ -10,10 +10,10 @@ Supported manufacturers: MED-EL, Cochlear, Advanced Bionics.
 
 ## User manual
 
-- 🇩🇪 [Deutsche Anleitung](README_de.md)
-- 🇬🇧 [English manual](README_en.md)
-- 🇫🇷 [Manuel en français](README_fr.md)
-- 🇪🇸 [Manual en español](README_es.md)
+- 🇩🇪 [Deutsche Anleitung](doku/intro-lang.de.md)
+- 🇬🇧 [English manual](doku/intro-lang.en.md)
+- 🇫🇷 [Manuel en français](doku/intro-lang.fr.md)
+- 🇪🇸 [Manual en español](doku/intro-lang.es.md)
 
 ## CImbel - the name
 "CImbel" sounds similar to [cymbal])(https://en.wikipedia.org/wiki/Cymbal) or  [Zimbel](https://de.wikipedia.org/wiki/Zimbel), a musical instrument. The spelling incorporates the abbreviation "CI" for cochlear implants, as well as the suffix "-bel," as found in "decibel". 

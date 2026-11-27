@@ -1337,11 +1337,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // BA492: global verfuegbar machen (Aufrufer: file.js, freq-warp.js)
   window._frqDistributionApply = _frqDistributionApply;
 
-  // TEMP BA726: Markdown-Fundament-Nachweis, wird in BA728 entfernt.
-  if (typeof mdRenderDoc === "function") {
-    const _mdTest = document.getElementById("mddocTestEl");
-    if (_mdTest) mdRenderDoc("test", _mdTest);
-  }
+  // Dokument-Viewer: Zurueck-Button.
+  const _dokuBack = document.getElementById("dokuBackBtn");
+  if (_dokuBack) _dokuBack.addEventListener("click", function () {
+    if (typeof mddocViewerBack === "function") mddocViewerBack();
+  });
 
   if (typeof _introRenderMd === "function") _introRenderMd("kurz");
 });
