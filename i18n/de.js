@@ -24,6 +24,7 @@ Object.assign(L.de, {
     introAudio: "Für Ihren Audiologen",
     introSubKurz: "Kurz",
     introSubLang: "Ausführlich",
+    introSubUsb: "USB-Stick",
     tabPlayer: "Player",
     tabSTB: "Stereo-Balance",
     tabLTZ: "Latenz",

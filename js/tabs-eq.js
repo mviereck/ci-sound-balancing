@@ -476,7 +476,8 @@ const _introMdDone = {};
 function _introRenderMd(subtab) {
   if (_introMdDone[subtab]) return;
   const map = { kurz: ["intro-kurz", "introKurzMd"],
-                lang: ["intro-lang", "introLangMd"] };
+                lang: ["intro-lang", "introLangMd"],
+                usb:  ["usb-anleitung", "introUsbMd"] };
   const pair = map[subtab];
   if (!pair) return;
   const el = document.getElementById(pair[1]);

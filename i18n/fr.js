@@ -55,6 +55,7 @@ Object.assign(L.fr, {
     introAudio: "Pour votre audiologiste",
     introSubKurz: "Bref",
     introSubLang: "Détaillé",
+    introSubUsb: "Clé USB",
     tabPlayer: "Player",
     tabSTB: "Balance stéréo",
     tabLTZ: "Latence",

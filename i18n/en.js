@@ -55,6 +55,7 @@ Object.assign(L.en, {
     introAudio: "For your audiologist",
     introSubKurz: "Short",
     introSubLang: "Detailed",
+    introSubUsb: "USB stick",
     tabPlayer: "Player",
     tabSTB: "Stereo balance",
     tabLTZ: "Latency",
