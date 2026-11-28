@@ -44,6 +44,9 @@ async function _mddocFetch(name) {
 // Lazy: erst beim Aufruf wird geladen und gerendert.
 async function mdRenderDoc(name, targetEl) {
   if (!targetEl) return;
+  // Typografie-Klasse fuer das gerenderte Markdown (stellt die vom globalen
+  // Reset entfernten Abstaende/Einrueckungen wieder her, CImbel.css .md-content).
+  targetEl.classList.add("md-content");
   try {
     const md = await _mddocFetch(name);
     targetEl.innerHTML = marked.parse(md);
