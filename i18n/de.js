@@ -25,6 +25,7 @@ Object.assign(L.de, {
     introSubKurz: "Kurz",
     introSubLang: "Ausführlich",
     introSubUsb: "USB-Stick",
+    mdTocTitle: "Inhalt",
     tabPlayer: "Player",
     tabSTB: "Stereo-Balance",
     tabLTZ: "Latenz",

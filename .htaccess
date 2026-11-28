@@ -33,4 +33,9 @@
     <FilesMatch "\.txt\.gz$">
         ForceType application/octet-stream
     </FilesMatch>
+    # Markdown-Dokumente (doku/*.md): als Text ausliefern. CImbel laedt sie per
+    # fetch().text() und rendert sie im Browser (js/mddoc.js). Ohne AddType
+    # koennte Apache .md unbekannt behandeln (Download erzwingen oder 403);
+    # same-origin -> kein CORS noetig.
+    AddType text/markdown .md
 </IfModule>

@@ -2526,3 +2526,34 @@ input.ec-active.dep-locked {
   border-top: 1px solid var(--border);
   margin: 1.2em 0;
 }
+
+/* --- Inhaltsverzeichnis im Markdown (.md-toc), erzeugt aus [[toc]] --- */
+.md-toc {
+  margin: 0 0 1.2em;
+  padding: 0.6em 0.9em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.md-toc-title {
+  font-weight: 600;
+  margin-bottom: 0.4em;
+}
+.md-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.md-toc li {
+  margin: 0.15em 0;
+}
+.md-toc .md-toc-l3 {
+  padding-left: 1.2em;
+}
+.md-toc a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.md-toc a:hover {
+  text-decoration: underline;
+}

@@ -50,6 +50,7 @@ async function mdRenderDoc(name, targetEl) {
   try {
     const md = await _mddocFetch(name);
     targetEl.innerHTML = marked.parse(md);
+    _mddocBuildToc(targetEl);
     _mddocWireLinks(targetEl);
   } catch (e) {
     targetEl.innerHTML = '<p style="color:var(--danger,#c00)">'
@@ -60,7 +61,10 @@ async function mdRenderDoc(name, targetEl) {
 
 // Nach dem Rendern: alle <a href="cimbel:..."> auf den internen Resolver
 // umbiegen. Externe Links (http/https) bleiben unberuehrt, bekommen aber
-// target=_blank + rel, falls nicht gesetzt.
+// target=_blank + rel, falls nicht gesetzt. Reine #anker-Links (Inhalts-
+// verzeichnis) scrollen in-page, OHNE den location.hash zu aendern -- sonst
+// faengt CImbels Reiter-Hash-Navigation (tabs-eq.js popstate/init-Restore)
+// den Anker als Reiternamen ab und zeigt eine leere Seite.
 function _mddocWireLinks(rootEl) {
   rootEl.querySelectorAll("a[href]").forEach((a) => {
     const href = a.getAttribute("href") || "";
@@ -71,11 +75,80 @@ function _mddocWireLinks(rootEl) {
         ev.preventDefault();
         mddocResolve(ziel);
       });
+    } else if (href.indexOf("#") === 0 && href.length > 1) {
+      // In-Page-Anker (TOC): selbst scrollen, Hash nicht setzen.
+      const id = href.slice(1);
+      a.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const ziel = rootEl.querySelector("#" + CSS.escape(id))
+                  || document.getElementById(id);
+        if (ziel) ziel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     } else if (href.indexOf("http://") === 0 || href.indexOf("https://") === 0) {
       if (!a.getAttribute("target")) a.setAttribute("target", "_blank");
       a.setAttribute("rel", "noopener");
     }
   });
+}
+
+// Ueberschriftstext -> ID-Slug: Umlaute aufloesen, Kleinbuchstaben, nur
+// a-z0-9 und Bindestrich. Beispiel: "Teil A: Hardware" -> "teil-a-hardware".
+function _mddocSlug(text) {
+  return (text || "")
+    .toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+    .replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+// Inhaltsverzeichnis: Wenn im gerenderten Dokument ein Absatz mit genau dem
+// Text "[[toc]]" steht, wird er durch eine Navigation aus den h2/h3-Ueber-
+// schriften ersetzt. Jede h2/h3 bekommt eine eindeutige id (Kollision -> -2,
+// -3 ...). Ohne Marker passiert nichts. Anker-Sprunglinks sind native
+// #id-Links (von _mddocWireLinks unangetastet gelassen).
+function _mddocBuildToc(rootEl) {
+  // Marker-Absatz suchen (marked rendert "[[toc]]" als <p>[[toc]]</p>).
+  let marker = null;
+  rootEl.querySelectorAll("p").forEach((p) => {
+    if (!marker && p.textContent.trim() === "[[toc]]") marker = p;
+  });
+  if (!marker) return;
+
+  // IDs an alle h2/h3 vergeben (eindeutig).
+  const benutzt = {};
+  const heads = rootEl.querySelectorAll("h2, h3");
+  heads.forEach((h) => {
+    let slug = _mddocSlug(h.textContent) || "abschnitt";
+    if (benutzt[slug]) {
+      benutzt[slug] += 1;
+      slug = slug + "-" + benutzt[slug];
+    } else {
+      benutzt[slug] = 1;
+    }
+    h.id = slug;
+  });
+
+  // Navigation aufbauen.
+  const nav = document.createElement("nav");
+  nav.className = "md-toc";
+  const titel = (typeof t === "function") ? t("mdTocTitle") : "Inhalt";
+  const h = document.createElement("div");
+  h.className = "md-toc-title";
+  h.textContent = titel;
+  nav.appendChild(h);
+  const ul = document.createElement("ul");
+  heads.forEach((head) => {
+    const li = document.createElement("li");
+    li.className = (head.tagName === "H3") ? "md-toc-l3" : "md-toc-l2";
+    const a = document.createElement("a");
+    a.setAttribute("href", "#" + head.id);
+    a.textContent = head.textContent;
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
+  nav.appendChild(ul);
+  marker.replaceWith(nav);
 }
 
 // Dokument-Viewer: oeffnet ein Nicht-Reiter-Dokument im Panel panel-doku.

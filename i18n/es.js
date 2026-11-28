@@ -56,6 +56,7 @@ Object.assign(L.es, {
     introSubKurz: "Breve",
     introSubLang: "Detallado",
     introSubUsb: "Memoria USB",
+    mdTocTitle: "Contenido",
     tabPlayer: "Reproductor",
     tabSTB: "Balance estéreo",
     tabLTZ: "Latencia",

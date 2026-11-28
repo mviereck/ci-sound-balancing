@@ -56,6 +56,7 @@ Object.assign(L.fr, {
     introSubKurz: "Bref",
     introSubLang: "Détaillé",
     introSubUsb: "Clé USB",
+    mdTocTitle: "Sommaire",
     tabPlayer: "Player",
     tabSTB: "Balance stéréo",
     tabLTZ: "Latence",

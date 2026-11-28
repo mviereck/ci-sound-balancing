@@ -1,4 +1,4 @@
-# Anleitung für CImbel USB Stick
+# Anleitung für CImbel USB Stick Einrichtung
 Ziel des USB Sticks ist es, eine eindeutige Meßumgebung für CImbel bereitzustellen.
 
 Kernbestandteile:
@@ -8,6 +8,12 @@ Kernbestandteile:
 Bonus:
 - Der Stick kann auch universell als Betriebssystem für unterwegs genutzt werden, um z. B. auf Computern von Freunden mit eigenem Betriebssystem arbeiten zu können.
 - Man kann [eira](https://dcig-forum.de/forum/index.php?thread/7041-eira-stereo-streamen-mit-ci-h%C3%B6rger%C3%A4t-und-kopfh%C3%B6rer/) testen, das sonst primär für den Raspberry Pi entwickelt ist. eira bietet viele Möglichkeiten, Audiogeräte mit CI zu verbinden.
+
+Entwicklungsstand:
+- Es wird noch viel am USB-Stick-Image gearbeitet. Wer schon einmal testen möchte, kann schon jetzt ausprobieren. Grundsätzlich ist das System funktionsfähig. 
+- Es könnte später sinnvoll oder nötig sein, das USB-Stick-Image erneut auf den USB Stick aufzuspielen.
+
+[[toc]]
 
 ## Teil A: Hardware besorgen
 
@@ -39,11 +45,9 @@ Für AB (Bluetooth Classic) eignet sich der "Edimax BT-8530".
 
 #### 3a. USB-Kabel für Pico
 USB A zu Micro-USB Datenkabel. Wichtig, es muß ein Datenkabel sein, nicht nur Ladekabel.
-- Preise ab ca. 2 Euro. Anbieter z.B.:
-  - [Micro-USB Datenkabel 100cm (Reichelt)](https://www.reichelt.de/de/de/shop/produkt/raspberry_pi_-_kabel_micro-usb_m_auf_usb_typ_a_m_100cm_ro-316285)
-  - [BIGtec Micro-B USB Datenkabel (Amazon)](https://www.amazon.de/BIGtec-Mico-B-USB-Datenkabel-Smartphone-kompatibel/dp/B0FCWJB5DV)
-  - [Offizielles Raspberry Pi Micro-USB-Kabel rot (Voelkner)](https://www.voelkner.de/products/11774170/offizielles-Raspberry-Pi-Micro-USB-Kabel-rot-1-0m.html)
-  - [Offizielles Raspberry Pi Micro-USB-Kabel rot (BerryBase)](https://www.berrybase.de/offizielles-raspberry-pi-micro-usb-kabel-rot-1-0m)
+- Preise ab ca. 2 Euro. Anbieter z.B.: 
+  - Offizielles Raspberry Pi Micro-USB-Kabel: [BerryBase](https://www.berrybase.de/offizielles-raspberry-pi-micro-usb-kabel-rot-1-0m)
+  - Irgendein Micro-USB-Kabel: [Reichelt](https://www.reichelt.de/de/de/shop/produkt/raspberry_pi_-_kabel_micro-usb_m_auf_usb_typ_a_m_100cm_ro-316285), [Amazon](https://www.amazon.de/BIGtec-Mico-B-USB-Datenkabel-Smartphone-kompatibel/dp/B0FCWJB5DV)
 
 #### 3b. USB-Kabel für Edimax
 Der Edimax kann direkt in einen USB Port gesteckt werden, ein USB Kabel wird nicht zwingend gebraucht. Es kann aber vorteilhaft sein, ein USB-A-Verlängerungskabel zu haben, falls es Empfangsstörungen gibt; dann kann man den Stick anders positionieren und dadurch die Empfangsqualität beeinflussen.
@@ -51,9 +55,8 @@ Der Edimax kann direkt in einen USB Port gesteckt werden, ein USB Kabel wird nic
 - Preise ab 1 Euro, Anbieter z. B. [Reichelt](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_hi-speed_verlaengerungskabel_0_6_m_weiss-249993), [Amazon](https://www.amazon.de/AmazonBasics-7GV4-Stecker-Buchse-Verl%C3%A4ngerungskabel/dp/B00NH11R3I/), [BerryBase](https://www.berrybase.de/usb-2.0-hi-speed-verlaengerungskabel-a-stecker-a-buchse-weiss/laenge-0-60-m)
   
 ### 4. Optional: Schutzhülle für Pico
+- Acrylgehäuse: [BerryBase](https://www.berrybase.de/acryl-gehaeuse-fuer-raspberry-pi-pico), [Amazon](https://www.amazon.de/Doppelseitiger-Tastenkappe-Stiftleisten-Anschl%C3%BCsse-Zug%C3%A4nglich/dp/B09D9GF42K)
 - Passen nur für "2W", aber nicht "2W H".
-- Mögliche Schutzhüllen:
-  - Acrylgehäuse: [BerryBase](https://www.berrybase.de/acryl-gehaeuse-fuer-raspberry-pi-pico), [Amazon](https://www.amazon.de/Doppelseitiger-Tastenkappe-Stiftleisten-Anschl%C3%BCsse-Zug%C3%A4nglich/dp/B09D9GF42K)
   - [Schutzhülle für Pico 2W (Amazon)](https://www.amazon.de/dp/B0F6YJ5LPN)
   - [Adafruit Snap-Gehäuse für Raspberry Pico (Amazon)](https://www.amazon.de/Adafruit-Snap-Geh%C3%A4use-Raspberry-6252/dp/B0F7BZMJVB)
 
@@ -119,11 +122,26 @@ Mit PicoASHA:
    - Der Pico hat eine LED. Blinkt sie, ist nicht verbunden. Leuchtet sie durchgehend, steht die Verbindung.
    - PicoASHA hat eine Funktion zum automatischen verbinden. Pico in USB einstecken, CI in Pairing Modus versetzen.
    - Bei 2 CI beide CI in Pairing Modus versetzen. PicoASHA erkennt selbst die richtigen Seiten.
-   - Wenn es Probleme gibt, PicoASHA Gui auf CImbel Desktop starten und dort manuell mit "Pair" verbinden.
+   - Wenn es Probleme gibt, PicoASHA Gui auf dem CImbel Desktop starten und dort manuell mit "Pair" verbinden.
 
-Mit eira:
-   - Im Firefox Browser auf dem USB Stick 
-
+Mit Edimax:
+   - Edimax Bluetooth Adapter in USB einstecken.
+   - Auf dem Linux Desktop CImbel starten. Es erscheint Firefox.
+   - In der Lesezeichenleiste eira anklicken.
+   - In eira kann man mit Klick auf das eira Logo zwischen "Audio Routing" und "Adapters" wechseln.
+   - Auf eira "Adapters" gehen. Der Edimax sollte dort erscheinen.
+   - Edimax "Output" auf "On" stellen. (Ist es gewöhnlich schon.)
+   - Neben "On" auf den kleinen Pfeil klicken.
+   - In der Zeile "A2DP | LE Audio | ASHA" auf "A2DP" klicken für Advanced Bionics, oder auf "ASHA" für Cochlear und MED-EL.
+   - CI in Pairing Modus versetzen und in eira auf "Scan to add device" klicken.
+   - Das CI sollte nach ein paar Sekunden angezeigt werden. Auf "Connect" klicken.
+   - Wenn alles funktioniert hat, sollte ein grüner Punkt und das Wort "Streaming" erscheinen. 
+   
+Nach erfolgreicher Verbindung:
+  - In eira auf "Audio Routing" wechseln. (Klick auf eira Icon.)
+  - Bei Input sollte "Desktop Audio" stehen.
+  - Bei "Left Output" und/oder "Right Output" das CI auswählen (Edimax), oder PicoASHA.
+   
 ## Teil F: Sonstiges
 
 1. CImbel starten
