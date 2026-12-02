@@ -1,0 +1,13 @@
+# doku/: Verzeichnis-Listing erlauben, damit eine KI (und Menschen) die
+# vorhandenen Markdown-Dokumente entdecken und einzeln abrufen koennen.
+# Nur dieser Ordner. Das Ausliefern von .md als text/markdown uebernimmt
+# bereits die Wurzel-.htaccess (AddType text/markdown .md, vererbt sich hierher)
+# -- hier NICHT wiederholen.
+#
+# Hintergrund: Der KI-Gespraechsleitfaden (Beratung zum CI-Hoeren) soll CImbel
+# kennen. Die selbstgeschriebene Doku hinkt dem Code hinterher; ein
+# durchsuchbarer Ordner erspart eine manuell gepflegte Linkliste. Es gibt im
+# oeffentlichen (GitHub-)Material nichts, was vor Lesen geschuetzt werden muss.
+Options +Indexes
+IndexOptions FancyIndexing SuppressColumnSorting NameWidth=*
+IndexIgnore .htaccess
