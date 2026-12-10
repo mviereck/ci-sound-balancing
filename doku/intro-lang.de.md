@@ -1,6 +1,5 @@
-# CImbel - CI Sound Balancing Tool
-
-<img src="assets/images/CImbel_logo.png" alt="CImbel — CI sound balancing" width="200">
+[cimbel:owntab]
+# CImbel - CI Sound Balancing Tool (Ausführliche Anleitung)
 
 Dieses Tool dient Trägern von Cochlea Implantaten zur Messung ihrer wahrgenommenen Lautstärken und Tonhöhen. 
 - Auf Basis der Meßergebnisse können Audiodateien mit simulierter Anpassung abgespielt werden. 
@@ -8,7 +7,7 @@ Dieses Tool dient Trägern von Cochlea Implantaten zur Messung ihrer wahrgenomme
 
 Sie finden das Tool hier, es läuft online im Browser: [CI Sound Balancing Tool](https://mviereck.github.io/ci-sound-balancing/)
 
-Sie können das Tool auch offline nutzen. [Download als ZIP Datei](https://github.com/mviereck/ci-sound-balancing/archive/refs/heads/main.zip). Nach dem Entpacken öffnet sich das Tool nach Doppelklick auf *index.html* im Browser.
+Da es im Browser läuft, können Sie es auf sehr vielen Geräten testen. Für eine sichere Messung sollten Sie jedoch eine standardisierte Meßumgebung nutzen; diese wird in Form eines [Live-Systems bereitgestellt, das von einem USB Stick auf normalen Computern (außer Apple) läuft](cimbel:intro/usb).
 
 Das Tool unterstützt Geräte aller drei großen Hersteller: MED-EL, Cochlear und Advanced Bionics.
 
@@ -30,6 +29,8 @@ Wenn Sie schließlich eine Anpassung gefunden haben, die Ihnen gut erscheint, k�
 
 Das Tool arbeitet ausschließlich mit akustischen Signalen. Akustische Signale können auch benachbarte Elektroden mit aktivieren. Das macht die Messung ein Stück weit ungenau. Ideal wäre eine direkte Stimulation der einzelnen Elektroden, aber diese Möglichkeit bleibt dem Audiologen vorbehalten.
 
+Unterschiedliche Geräte und Betriebssysteme machen oft unterschiedlichste "Klangoptimierungen", die zu verfälschten Meßergebnissen führen. Für eine möglichst sichere, unverfälschte Messung nutzen Sie bitte das oben genannte USB-Live-System und die dort empfohlene Hardware.
+ 
 ## Wichtige Empfehlung: Testprogramm ohne Filter
 
 Damit Sie die Lautstärke der einzelnen Elektroden möglichst unverfälscht beurteilen können, sollten alle automatischen Klangverarbeitungs-Filter im CI-Prozessor deaktiviert sein. Bitten Sie Ihren Audiologen, Ihnen dafür ein zusätzliches Testprogramm einzurichten.
@@ -45,6 +46,8 @@ Folgenden Satz können Sie dazu nutzen (Begriffe gelten für MED-EL/MAESTRO; bei
 >- Transient Noise Reduction: Off
 >
 >Compression Ratio und sonstige Map-Parameter bitte unverändert lassen. Diese MAP brauche ich nur für eine Lautheits-Messung zu Hause."
+
+(Weitere denkbare Einstellungen für bestmögliche Meßbedingungen werden noch durchdacht.)
 
 ### Außerdem wichtig: Daten Ihrer MAP beim Audiologen erfragen
 
@@ -75,7 +78,7 @@ Prüfen Sie vor Ort noch nach, ob Sie aus den Daten wirklich die Frequenzbänder
 Aktuell werden nicht alle hier abgefragten Werte von CImbel genutzt; es ist dennoch informativ, sie zu kennen, und manche davon werden später vielleicht doch noch gebraucht.
 
 ### Mikrofonabdeckung
-Mikrofonabdeckungen haben Filter, die sich mit der Zeit zusetzen und den Klang dumpfer und undeutlich machen. Für bestmögliche Messungen verwenden Sie frische Mikrofonabdeckungen.
+Mikrofonabdeckungen haben Filter, die sich mit der Zeit zusetzen und den Klang dumpfer und undeutlich machen. Falls Sie mit Kopfhörern messen: Für bestmögliche Messungen verwenden Sie frische Mikrofonabdeckungen.
 
 ## Vorgehensweise:
 ### Lautstärke ausgleichen
@@ -95,8 +98,8 @@ Sie können die Messungen auch ohne selbst eingetragene Frequenzbänder durchfü
 Vergleich der Lautstärken der Elektroden.
 - Für die Seite(n) mit CI machen Sie zunächst nur die Messung *Elektrodenlautstärke*.
 - In dieser Messung werden alle Elektroden paarweise miteinander verglichen, und Sie justieren die Lautstärke, bis sich beide Elektroden gleich laut anhören.
-- Nutzen Sie möglichst Bluetooth zum Streamen für sauberen Klang.
-- Stellen Sie die Lautstärke ihres Computers (oder Smartphones) auf gefühlt 3/4 ein, nicht leise, aber auch noch nicht unangenehm laut.
+- Nutzen Sie möglichst Bluetooth zum Streamen für sauberen Klang. Folgen Sie bitte den Bluetooth-Empfehlungen in der Beschreibung des USB-Live-Systems, um Verfälschungen durch Bluetooth Codecs zu vermeiden.
+- Stellen Sie die Lautstärke ihres Computers (oder Smartphones) auf 100% ein, und machen Sie Lautstärkeänderungen nur innerhalb von CImbel. So können Sie die Meßlautstärke sicher reprodizieren.
 - Steuerung der Tests:
   - Justieren Sie mit den *Pfeiltasten* die Lautstärke.
   - Mit der *Leertaste* Ton erneut abspielen.
@@ -124,7 +127,7 @@ Anzeige der errechneten Anpassung gemäß Ihrer Messungen.
 - Der Wert *Residuum* zeigt die Verläßlichkeit der Messung als mathematischen Wert. Ein *Residuum* <1 ist sehr gut und wird *grün* angezeigt. Das heißt, die Abweichung der Messungen liegt bei unter 1 Dezibel.
  
 #### Im Reiter *Player*
-Spielen Sie eine Audiodatei ab, um die Auswirkung Ihrer Messungen zu simulieren. Es stehen Musik, Sätze und Geräusche zur Auswahl. Sie können auch eigene Audiodateien abspielen.
+Spielen Sie eine Audiodatei ab, um die Auswirkung Ihrer Messungen zu simulieren. Es stehen Musik, Sätze, Hörbücher und Geräusche zur Auswahl. Sie können auch eigene Audiodateien abspielen.
 - Der eingebaute Equalizer verändert den Ton annähernd so, wie er sich anhören würde, wenn der Audiologe Ihr CI gemäß Ihren Messungen neu einstellt.
 - Mit dem Ausgleich der Elektrodenlautstärke Ihres CI haben Sie eine wertvolle Grundlage geschaffen. Damit sollte sich bereits vieles klarer anhören als vorher.
 - Schalten Sie den Button *Elektrodenlautstärke* mehrfach an und wieder aus, um den Unterschied zu hören.
@@ -155,7 +158,7 @@ Ausdrucke für Ihren Audiologen mit den gewünschten Änderungen.
 
 - Stellen Sie im *Player* alles so ein, wie Sie hören möchten.
   - Beachten Sie dabei auch die Einstellung *LINKS/RECHTS* sowie die Checkbox *Beide Seiten*.
-- Gehen Sie in den Reiter *Laden/Speichern* und klicken Sie auf *Drucken*.
+- Gehen Sie in den Reiter *Laden/Speichern* und klicken Sie auf *Einstellungswünsche drucken*.
 - Stellen Sie den Player so ein, daß nur Lautstärkenausgleich (Button *Gemessen*) erfolgt. Die Buttons *Kurven* und *Schieber* deaktivieren. Drucken Sie auch das aus als Einstellungswunsch für Ihr zukünftiges Testprogramm.
 - Nehmen Sie die Ausdrucke mit zu Ihrem nächsten Audiologentermin.
 

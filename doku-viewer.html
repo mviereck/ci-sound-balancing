@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CImbel — Dokument</title>
+    <link rel="icon" type="image/png" href="assets/images/favicon.png">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <script>
+      document.write('<script src="js/version.js?t=' + Date.now() + '"><\/script>');
+    </script>
+    <script>
+    (function () {
+      var v = (typeof APP_VERSION === "string") ? APP_VERSION : String(Date.now());
+      document.write('<link rel="stylesheet" href="CImbel.css?v=' + v + '">');
+      // Nur das Noetige zum Rendern eines Markdown-Dokuments: marked, i18n
+      // (fuer t()/lang und den Owntab-Text) und mddoc.js (Render-Logik).
+      var scripts = [
+        'js/i18n.js',
+        'i18n/de.js', 'i18n/en.js', 'i18n/fr.js', 'i18n/es.js',
+        'vendors/marked/marked.umd.js',
+        'js/mddoc.js',
+      ];
+      scripts.forEach(function (s) {
+        document.write('<script src="' + s + '?v=' + v + '"><\/script>');
+      });
+    })();
+    </script>
+    <style>
+      /* Eigenstaendiger Dokument-Tab: Dokument in einer weissen Box auf
+         ruhigem Hintergrund, mit Logo obenauf. Nur hier -- die App-Subtabs
+         bleiben unberuehrt. */
+      body {
+        background: var(--bg, #f8f7f4);
+      }
+      .doku-viewer-wrap {
+        max-width: 860px;
+        margin: 1.5rem auto;
+        padding: 1.5rem 2rem 2rem;
+        background: var(--surface, #fff);
+        border: 1px solid var(--border, #d4d0c8);
+        border-radius: 8px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+      .doku-viewer-logo {
+        display: block;
+        margin: 0 auto 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="doku-viewer-wrap">
+      <img class="doku-viewer-logo" src="assets/images/CImbel_logo.png"
+           alt="CImbel — CI sound balancing" width="200">
+      <div id="dokuViewerMd"></div>
+    </div>
+    <script>
+    (function () {
+      var el = document.getElementById("dokuViewerMd");
+
+      // Sprache aus der URL uebernehmen (es gibt hier kein langSelect-Element).
+      // lang ist die modulglobale Variable aus i18n.js.
+      var startLang = (function () {
+        var p = new URLSearchParams(window.location.search).get("lang");
+        return (p && typeof L === "object" && L[p]) ? p : "de";
+      })();
+      lang = startLang;
+      document.documentElement.lang = lang;
+
+      // Ein Dokument im selben Tab anzeigen. imViewer=true: der
+      // [cimbel:owntab]-Marker wird unterdrueckt. Scrollt nach oben.
+      function zeigeDoc(name) {
+        if (!name) {
+          el.innerHTML = '<p style="color:var(--danger,#c00)">Kein Dokument angegeben.</p>';
+          return;
+        }
+        mdRenderDoc(name, el, true);
+        window.scrollTo(0, 0);
+      }
+
+      // Interne Dokument-Links (cimbel:<dokname>) im selben Tab neu rendern.
+      // mddocResolve ruft diesen Hook fuer Nicht-Reiter-Ziele. Reiter-Ziele
+      // (cimbel:kurven …) gibt es in eigenstaendigen Dokumenten nicht.
+      _mddocDocNav = zeigeDoc;
+
+      zeigeDoc(new URLSearchParams(window.location.search).get("doc"));
+    })();
+    </script>
+  </body>
+</html>

@@ -34,7 +34,8 @@ var FINANZEN_POSTEN = [
   // daher als zwei Zeiträume (Mai–Juni, ab September).
   { key: "kiPro",   monthly: 22.00, start: "2026-05", end: null      },
   { key: "kiPro",   monthly: 22.00, start: "2026-05", end: "2026-06" },
-  { key: "kiPro",   monthly: 22.00, start: "2026-09", end: null      },
+  { key: "kiPro",   monthly: 22.00, start: "2026-09", end: "2026-10" },
+  { key: "kiPro",   monthly: 22.00, start: "2026-12", end: null      },
   { key: "hosting", monthly:  5.00, start: "2026-05", end: null      }
 ];
 
@@ -56,7 +57,8 @@ var FINANZEN_DAUER = [
 var FINANZEN_EINMAL = [
   { date: "2026-05", amount: 100.00 },
   { date: "2026-06", amount:  50.00 },
-  { date: "2026-09", amount: 100.00 }
+  { date: "2026-09", amount: 100.00 },
+  { date: "2026-11", amount: 100.00 }
 ];
 
 // ===========================================================

@@ -42,7 +42,10 @@ async function _mddocFetch(name) {
 // Rendert ein Dokument in ein Ziel-Element. name = Dokumentname ohne Sprache
 // und Endung (z.B. "usb-anleitung"). targetEl = DOM-Element.
 // Lazy: erst beim Aufruf wird geladen und gerendert.
-async function mdRenderDoc(name, targetEl) {
+// imViewer=true: Aufruf aus dem eigenstaendigen Dokument-Tab (doku-viewer.html)
+// -- dann wird der [cimbel:owntab]-Marker unterdrueckt (man ist schon im
+// eigenen Tab; ein Selbst-Link waere sinnlos).
+async function mdRenderDoc(name, targetEl, imViewer) {
   if (!targetEl) return;
   // Typografie-Klasse fuer das gerenderte Markdown (stellt die vom globalen
   // Reset entfernten Abstaende/Einrueckungen wieder her, CImbel.css .md-content).
@@ -51,6 +54,7 @@ async function mdRenderDoc(name, targetEl) {
     const md = await _mddocFetch(name);
     targetEl.innerHTML = marked.parse(md);
     _mddocBuildToc(targetEl);
+    _mddocBuildOwnTab(targetEl, name, imViewer);
     _mddocWireLinks(targetEl);
   } catch (e) {
     targetEl.innerHTML = '<p style="color:var(--danger,#c00)">'
@@ -151,6 +155,36 @@ function _mddocBuildToc(rootEl) {
   marker.replaceWith(nav);
 }
 
+// Eigener-Tab-Marker: Steht im Dokument ein Absatz mit genau dem Text
+// "[cimbel:owntab]", wird er durch einen Link ersetzt, der das Dokument allein
+// in einem neuen Browser-Tab oeffnet (doku-viewer.html?doc=<name>&lang=<lang>).
+// So kann der Nutzer zwischen Lesen und CImbel-Bedienung wechseln. Der Link
+// ersetzt den Marker an seiner Stelle im Text. imViewer=true unterdrueckt den
+// Link (man ist schon im eigenen Tab) und entfernt nur den Marker-Absatz.
+function _mddocBuildOwnTab(rootEl, name, imViewer) {
+  let marker = null;
+  rootEl.querySelectorAll("p").forEach((p) => {
+    if (!marker && p.textContent.trim() === "[cimbel:owntab]") marker = p;
+  });
+  if (!marker) return;
+  if (imViewer) { marker.remove(); return; }
+
+  const curLang = (typeof lang === "string" && lang) ? lang : "de";
+  const a = document.createElement("a");
+  a.className = "md-owntab";
+  a.setAttribute("href",
+    "doku-viewer.html?doc=" + encodeURIComponent(name)
+    + "&lang=" + encodeURIComponent(curLang));
+  a.setAttribute("target", "_blank");
+  a.setAttribute("rel", "noopener");
+  a.textContent = (typeof t === "function")
+    ? t("mdOwnTab") : "Diesen Text in einem neuen Reiter öffnen";
+  const wrap = document.createElement("p");
+  wrap.className = "md-owntab-p";
+  wrap.appendChild(a);
+  marker.replaceWith(wrap);
+}
+
 // Dokument-Viewer: oeffnet ein Nicht-Reiter-Dokument im Panel panel-doku.
 // Merkt sich den vorher aktiven Reiter fuer den Zurueck-Weg.
 let _mddocPrevTab = "intro";
@@ -172,9 +206,16 @@ function mddocViewerBack() {
   if (typeof switchTab === "function") switchTab(_mddocPrevTab);
 }
 
+// Optionaler Dokument-Navigations-Hook. Ist er gesetzt, uebernimmt er im
+// Resolver den Dokument-Zweig (Nicht-Reiter-Ziel) statt des In-App-Viewers
+// mddocOpenViewer. Der eigenstaendige Dokument-Tab (doku-viewer.html) setzt
+// ihn, um interne Dokument-Links im selben Tab neu zu rendern -- dort gibt es
+// kein panel-doku. Eine Resolver-Stelle, zwei Kontexte.
+let _mddocDocNav = null;
+
 // Loest ein cimbel:-Ziel auf. Reiter -> switchTab/switchSubtab.
-// Sonst -> Dokument im Dokument-Viewer (mddocOpenViewer, kommt in BA 728;
-// hier Fallback-Warnung, falls noch nicht vorhanden).
+// Nicht-Reiter -> Dokument: im Viewer-Kontext ueber _mddocDocNav, sonst im
+// In-App-Dokument-Viewer (mddocOpenViewer).
 function mddocResolve(ziel) {
   const slash = ziel.indexOf("/");
   const haupt = (slash === -1) ? ziel : ziel.slice(0, slash);
@@ -187,10 +228,12 @@ function mddocResolve(ziel) {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
     return;
   }
-  // Kein Reiter -> Dokument. Viewer kommt in BA 728.
-  if (typeof mddocOpenViewer === "function") {
+  // Kein Reiter -> Dokument.
+  if (typeof _mddocDocNav === "function") {
+    _mddocDocNav(ziel);
+  } else if (typeof mddocOpenViewer === "function") {
     mddocOpenViewer(ziel);
   } else if (typeof console !== "undefined") {
-    console.warn("mddocResolve: Dokument-Viewer noch nicht vorhanden:", ziel);
+    console.warn("mddocResolve: kein Dokument-Ziel-Handler:", ziel);
   }
 }

@@ -2557,3 +2557,23 @@ input.ec-active.dep-locked {
 .md-toc a:hover {
   text-decoration: underline;
 }
+
+/* --- "In neuem Tab oeffnen"-Link im Markdown, erzeugt aus [cimbel:owntab] --- */
+.md-owntab-p {
+  margin: 0 0 1.2em;
+}
+.md-owntab {
+  display: inline-block;
+  padding: 0.3em 0.7em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--accent);
+  text-decoration: none;
+}
+.md-owntab:hover {
+  text-decoration: underline;
+}
+.md-owntab::before {
+  content: "\2197\00a0"; /* Pfeil nach oben rechts + geschuetztes Leerzeichen */
+}
