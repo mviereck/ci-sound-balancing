@@ -1,15 +1,33 @@
 [cimbel:owntab]
-# CImbel - CI Sound Balancing Tool (Ausführliche Anleitung)
+# CImbel - CI Sound Balancing Tool für Cochlea Implantat Träger (Ausführliche Anleitung)
 
-Dieses Tool dient Trägern von Cochlea Implantaten zur Messung ihrer wahrgenommenen Lautstärken und Tonhöhen. 
+Dieses Tool dient Trägern von Cochlea Implantaten zur Messung ihrer wahrgenommenen Lautstärken und Tonhöhen.
+Ziel ist besseres Hören, sowohl im Klangerleben als auch im Sprachverstehen.
+Das Tool unterstützt Geräte aller drei großen Hersteller: MED-EL, Cochlear und Advanced Bionics.
+
+Zwei Messungen sind zentral:
+- Messen der Elektrodenlautstärken auf einer Seite.
+- Frequenzvergleich (Tonhöhen) links und rechts je Elektrode.
+
+Ziele:
+- Ausgeglichene Lautstärke aller Elektroden.
+- Gleiche Frequenzwahrnehmung (Tonhöhen) links und rechts.
+- Insgesamt möglichst natürliches Hören
+
+Kerngedanken:
+- Gut ausgeglichene Elektrodenlautstärke ist wesentliche Ausgangsbasis für gutes Hören.
+- Gleiche Tonhöhenwahrnehmung links und rechts trägt wesentlich zu harmonischer Wahrnehmung bei.
+- Beides zusammen ist ein großer Gewinn für Klangqualität, oft auch für Sprachverständnis.
+
+Prüfung des Ergebnisses:
 - Auf Basis der Meßergebnisse können Audiodateien mit simulierter Anpassung abgespielt werden. 
 - Sobald das für Sie gut klingt, können Sie für Ihren Audiologen eine Übersicht gewünschter Änderungen ausdrucken.
 
-Sie finden das Tool hier, es läuft online im Browser: [CI Sound Balancing Tool](https://mviereck.github.io/ci-sound-balancing/)
+Sie finden das Tool hier, es läuft online im Browser: [CImbel - CI Sound Balancing](https://mviereck.github.io/ci-sound-balancing/)
 
-Da es im Browser läuft, können Sie es auf sehr vielen Geräten testen. Für eine sichere Messung sollten Sie jedoch eine standardisierte Meßumgebung nutzen; diese wird in Form eines [Live-Systems bereitgestellt, das von einem USB Stick auf normalen Computern (außer Apple) läuft](cimbel:intro/usb).
+Da CImbel im Browser läuft, können Sie es auf sehr vielen Geräten direkt ohne Umstände testen. Für eine sichere Messung sollten Sie jedoch eine standardisierte Meßumgebung nutzen; diese wird in Form eines [Live-Systems bereitgestellt, das von einem USB Stick auf normalen Computern (außer Apple) läuft](cimbel:intro/usb).
 
-Das Tool unterstützt Geräte aller drei großen Hersteller: MED-EL, Cochlear und Advanced Bionics.
+[[toc]]
 
 ## Hintergrund
 
@@ -189,7 +207,7 @@ Messung von Tonhöhenunterschieden links und rechts.
 - Es wird sehr empfohlen, vor dieser Messung *Elektrodenlautstärke* und *Stereo-Balance* bereits durchgeführt zu haben. Unterschiedliche Lautstärke kann die Tonhöhenwahrnehmung verfälschen.
 #### Kopfhörer
 - Für diesen Test ist ein Kopfhörer sinnvoller als eine Bluetoothverbindung; es sei denn, Sie tragen 2 CI und können auf beide zugleich streamen.
-- Wenn Sie mit Kopfhörer messen, verwenden Sie vorzugsweise einen **Studiokopfhörer mit gleichmäßigem Frequenzgang**. Ich selbst verwende den "AKG K702". Normale HiFi-Kopfhörer, auch hochwertige, haben oft veränderte Frequenzen für schöneres Klangerleben; diese Veränderungen könnten aber eventuell die Messung verfälschen.
+- Wenn Sie mit Kopfhörer messen, verwenden Sie vorzugsweise einen **Studiokopfhörer mit linearem Frequenzgang**. Ich selbst verwende den "AKG K702". Normale HiFi-Kopfhörer, auch hochwertige, haben oft veränderte Frequenzen für schöneres Klangerleben; diese Veränderungen könnten aber eventuell die Messung verfälschen.
 #### Hinweis zu Hörgeräten:
 - Sie sollten Frequenzen ohne Hörgerät testen. Hörgeräte verfälschen Tonhöhen.
 - Machen Sie auch auf dem schwerhörigen Ohr den Elektrodenlautstärke-Test und danach den Stereo-Balance-Test. So gut es geht sollten Sie final auf beiden Seiten gleich laut hören.

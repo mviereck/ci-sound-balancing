@@ -40,7 +40,7 @@ async function _mddocFetch(name) {
 }
 
 // Rendert ein Dokument in ein Ziel-Element. name = Dokumentname ohne Sprache
-// und Endung (z.B. "usb-anleitung"). targetEl = DOM-Element.
+// und Endung (z.B. "intro-usb"). targetEl = DOM-Element.
 // Lazy: erst beim Aufruf wird geladen und gerendert.
 // imViewer=true: Aufruf aus dem eigenstaendigen Dokument-Tab (doku-viewer.html)
 // -- dann wird der [cimbel:owntab]-Marker unterdrueckt (man ist schon im
@@ -216,16 +216,27 @@ let _mddocDocNav = null;
 // Loest ein cimbel:-Ziel auf. Reiter -> switchTab/switchSubtab.
 // Nicht-Reiter -> Dokument: im Viewer-Kontext ueber _mddocDocNav, sonst im
 // In-App-Dokument-Viewer (mddocOpenViewer).
+// Zwei Kontexte, eine Regel: In der App ist "<reiter>/<sub>" ein Reiter-Sprung;
+// in der eigenstaendigen Dokumentenansicht (kein switchTab) gibt es keine
+// Reiter, dort IST dasselbe Ziel das Dokument "<reiter>-<sub>" (z.B.
+// "intro/lang" -> Datei intro-lang). Dokumentname folgt mechanisch aus dem
+// Ziel (Bindestrich statt Schraegstrich), keine Abbildungstabelle.
 function mddocResolve(ziel) {
   const slash = ziel.indexOf("/");
   const haupt = (slash === -1) ? ziel : ziel.slice(0, slash);
   if (MDDOC_TAB_KEYS.indexOf(haupt) !== -1) {
-    if (typeof switchTab === "function") switchTab(haupt);
-    if (slash !== -1 && typeof switchSubtab === "function") {
-      const sub = ziel.slice(slash + 1);
-      switchSubtab(haupt, sub);
+    if (typeof switchTab === "function") {
+      switchTab(haupt);
+      if (slash !== -1 && typeof switchSubtab === "function") {
+        switchSubtab(haupt, ziel.slice(slash + 1));
+      }
+      if (typeof window !== "undefined") window.scrollTo(0, 0);
+      return;
     }
-    if (typeof window !== "undefined") window.scrollTo(0, 0);
+    // Kein switchTab (Dokumentenansicht): Reiter-Ziel als Dokument deuten.
+    if (slash !== -1 && typeof _mddocDocNav === "function") {
+      _mddocDocNav(haupt + "-" + ziel.slice(slash + 1));
+    }
     return;
   }
   // Kein Reiter -> Dokument.

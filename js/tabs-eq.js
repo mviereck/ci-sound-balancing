@@ -475,14 +475,14 @@ function updLatApplyBtn() {
 const _introMdDone = {};
 function _introRenderMd(subtab) {
   if (_introMdDone[subtab]) return;
-  const map = { kurz: ["intro-kurz", "introKurzMd"],
-                lang: ["intro-lang", "introLangMd"],
-                usb:  ["usb-anleitung", "introUsbMd"] };
-  const pair = map[subtab];
-  if (!pair) return;
-  const el = document.getElementById(pair[1]);
+  // Dokumentname folgt mechanisch aus dem Sub-Reiter ("intro-" + subtab,
+  // Dateien doku/intro-<subtab>.<lang>.md); nur die DOM-Element-ID ist
+  // unregelmaessig und bleibt tabelliert.
+  const elId = { kurz: "introKurzMd", lang: "introLangMd", usb: "introUsbMd" }[subtab];
+  if (!elId) return;
+  const el = document.getElementById(elId);
   if (el && typeof mdRenderDoc === "function") {
-    mdRenderDoc(pair[0], el);
+    mdRenderDoc("intro-" + subtab, el);
     _introMdDone[subtab] = true;
   }
 }

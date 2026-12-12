@@ -1,5 +1,5 @@
 [cimbel:owntab]
-# CImbel - Sound Balancing Tool für Cochlea Implantat Träger (Kurzanleitung)
+# CImbel - CI Sound Balancing Tool für Cochlea Implantat Träger (Kurzanleitung)
 
 Dieses Tool soll CI Trägern zu besserem Hören verhelfen.
 
@@ -17,17 +17,22 @@ Kerngedanken:
 - Gleiche Tonhöhenwahrnehmung links und rechts trägt wesentlich zu harmonischer Wahrnehmung bei.
 - Beides zusammen ist ein großer Gewinn für Klangqualität, oft auch für Sprachverständnis.
 
+Dies ist eine Kurzanleitung. Es gibt auch eine [ausführlichere Anleitung für CImbel](cimbel:intro/lang).
+
+Im [DCIG Forum](https://dcig-forum.de/forum/index.php?thread/6838-tool-f%C3%BCr-sound-balancing-test/) können Sie Fragen zu CImbel stellen.
+
 ## Meßumgebung
 
-CImbel läuft im Browser und kann deshalb direkt auf sehr vielen Geräten getestet werden.
+CImbel läuft im Browser und kann deshalb ohne Umstände direkt auf sehr vielen Geräten getestet werden.
 Jedoch haben viele Geräte und Systeme eine "Klangoptimierung", die Meßergebnisse
 verfälschen kann. [CImbel stellt deshalb ein eigenes Betriebssystem zur Verfügung,
 das von USB gestartet werden kann und eine standardisierte Meßumgebung bietet.](cimbel:intro/usb).
 Verwenden Sie für möglichst sichere Meßergebnisse bitte dieses System und die dort empfohlene Hardware.
 
-> Verwenden Sie möglichst ein CI-Programm ohne Sprachfilter, das ansonsten
-> Ihrem Hauptprogramm entspricht. Sprachfilter neigen dazu, Töne zu
-> verfälschen.
+## Meßprogramm im CI Prozessor
+Verwenden Sie möglichst ein CI-Programm ohne Sprachfilter, das ansonsten
+Ihrem Hauptprogramm entspricht. Sprachfilter neigen dazu, Töne zu
+verfälschen und die Messung zu erschweren.
 
 ## Wie ist der Ablauf?
 
@@ -76,6 +81,4 @@ live hören, wenn Sie gleichzeitig ein Audio abspielen.
 ## Für Ihren Audiologen
 
 Die Ergebnisse können im Reiter Laden/Speichern ausgedruckt werden. Der Ausdruck
-enthält die Meßergebnisse, Ihre gewünschten Korrekturen und die resultierenden
-Equalizer-Werte.
-
+enthält die Meßergebnisse und Ihre gewünschten Korrekturen.
