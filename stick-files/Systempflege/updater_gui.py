@@ -70,11 +70,20 @@ EIRA_ORDNER = {
     "original": GIT_ROOT + "/eira-RaspberryPi-original",
     "fork": GIT_ROOT + "/eira-RaspberryPi-fork",
 }
+# Branch je Quelle -- der Fork traegt andere Branches als upstream; von upstream
+# wird in der Regel nur "main" gebraucht. Je ein eigener Eintrag, damit ein
+# Quellen-Wechsel nie den falschen Branch zieht. Leerer Wert ("") = Default-Branch
+# des Repos (heutiges Verhalten).
+EIRA_BRANCHES = {
+    "original": "main",
+    "fork": "feat-unity-bypass-input",
+}
 # Werks-Default -- bewusst "original", damit der Reparatur-Knopf gleich etwas zu
 # tun hat (der Original-Ordner fehlt auf dem Fork-Stick noch -> "fehlt ganz").
 EIRA_QUELLE = "original"
 EIRA_URL = EIRA_URLS[EIRA_QUELLE]
 EIRA_CLONE = EIRA_ORDNER[EIRA_QUELLE]
+EIRA_BRANCH = EIRA_BRANCHES[EIRA_QUELLE]
 EIRA_INSTALLER = EIRA_CLONE + "/installer_x86.sh"
 
 # Harte Platz-Reserve: so viel freier Platz MUSS auf der Opus-Partition nach
@@ -204,9 +213,11 @@ def _clone_vollstaendig(pfad):
     return p.returncode == 0
 
 
-def _repo_neu_klonen(url, ziel, log, fortschritt=None):
+def _repo_neu_klonen(url, ziel, log, fortschritt=None, branch=""):
     """Gemeinsame Neuklon-Maschine fuer CImbel und eira (ein Koerper, zwei
-    Ausloeser). Klont 'url' zunaechst in einen TEMPORAEREN Ordner neben 'ziel';
+    Ausloeser). 'branch' (optional) klont gezielt diesen Branch (git clone -b);
+    leer = Default-Branch des Repos. Klont 'url' zunaechst in einen TEMPORAEREN
+    Ordner neben 'ziel';
     erst bei Erfolg wird ein evtl. vorhandenes altes 'ziel' entfernt und der
     frische Klon an seine Stelle gerueckt (Umbenennen, atomar auf demselben
     Dateisystem). Scheitert der Klon (z.B. Netzabbruch), bleibt 'ziel'
@@ -230,9 +241,12 @@ def _repo_neu_klonen(url, ziel, log, fortschritt=None):
         os.rmdir(tmp)
     except OSError:
         pass
-    log("Klone " + url + " ...")
-    p = subprocess.run(["git", "clone", "--depth", "1", "--progress", url, tmp],
-                       capture_output=True, text=True)
+    log("Klone " + url + (" (Branch " + branch + ")" if branch else "") + " ...")
+    clone_cmd = ["git", "clone", "--depth", "1", "--progress"]
+    if branch:
+        clone_cmd += ["-b", branch]
+    clone_cmd += [url, tmp]
+    p = subprocess.run(clone_cmd, capture_output=True, text=True)
     if p.returncode != 0:
         ausgabe = ((p.stdout or "") + (p.stderr or "")).strip()
         if ausgabe:
@@ -975,7 +989,7 @@ class UpdaterGUI:
         self._im_hintergrund(self._eira_reparieren_bg)
 
     def _eira_reparieren_bg(self):
-        ok = _repo_neu_klonen(EIRA_URL, EIRA_CLONE, self._log)
+        ok = _repo_neu_klonen(EIRA_URL, EIRA_CLONE, self._log, branch=EIRA_BRANCH)
         if ok:
             self._log("eira neu geklont. Mit „eira aktualisieren“ kann jetzt "
                       "der Installer ausgeführt werden.")

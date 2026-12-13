@@ -1,1 +1,1 @@
-const APP_VERSION = "0.6.729.6-beta";
+const APP_VERSION = "0.6.729.7-beta";
