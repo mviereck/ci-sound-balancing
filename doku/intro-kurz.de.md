@@ -36,7 +36,7 @@ verfälschen und die Messung zu erschweren.
 
 ## Wie ist der Ablauf?
 
-**1. Seitenwahl** – Wählen Sie oben zwischen den Seiten LINKS und RECHTS.
+**1. Seitenwahl** – Wählen Sie oben zwischen den Seiten *LINKS* und *RECHTS*.
 
 **2. Reiter Implantat** – Tragen Sie auf CI Seite(n) Ihren Hersteller ein.
 Falls bekannt, korrigieren Sie die Frequenzbandeinträge pro Elektrode.
@@ -47,33 +47,30 @@ in Spalte „Aktiv" abgehakt werden.
 dort kein CI tragen, geben Sie an, wie Sie dort hören (Normal, schwerhörig,
 taub).
 
-**4. Lautstärke** – Stellen Sie die Lautstärke ihres PC oder Smartphone auf
-100% ein. Machen Sie Lautstärkeeinstellungen nur in CImbel selbst.
-
-**5. Messung** – Wählen Sie die CI Seite und starten Sie eine Testreihe in
+**4. Messung** – Wählen Sie die CI Seite und starten Sie eine Testreihe in
 *Messungen → Elektrodenlautstärke*. Das
 Tool spielt Tonpaare ab; Sie stellen ein, bis beide gleich laut klingen. Bei 2
 CI machen Sie die Messung für beide Seiten.
 
-**6. Player** – Laden Sie eine Musikdatei und hören Sie den Unterschied mit und
+**5. Player** – Laden Sie eine Musikdatei und hören Sie den Unterschied mit und
 ohne Korrektur.
 
-**7. Stereo-Balance** – In
+**6. Stereo-Balance** – In
 *Messungen → Stereo-Balance* können Sie den
 Lautstärkenunterschied zwischen links und rechts ausgleichen.
 
-**8. Latenz** – In *Messungen → Latenz* können Sie,
+**7. Latenz** – In *Messungen → Latenz* können Sie,
 falls vorhanden, einen Zeitunterschied zwischen links und rechts korrigieren.
 
-**9. Frequenzabgleich** – In
+**8. Frequenzabgleich** – In
 *Messungen → Frequenzabgleich* können Sie die
 Tonhöhen messen, so daß sie links und rechts hoch oder tief gleich klingen.
 
-**10. Player** – Testen Sie wieder im Player. Dort können Sie auch
+**9. Player** – Testen Sie wieder im Player. Dort können Sie auch
 „Frequenz-Warping" aktivieren, falls Sie einen Frequenzabgleich-Test gemacht
 haben.
 
-**11. Kurven und Schieber** – In den Reitern *Kurven* und
+**10. Kurven und Schieber** – In den Reitern *Kurven* und
 *Schieber* können Sie die Elektrodenlautstärke weiter
 justieren, z. B. Optimierung für Sprache. Sie können Einstellungsveränderungen
 live hören, wenn Sie gleichzeitig ein Audio abspielen.

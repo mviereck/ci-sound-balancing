@@ -103,7 +103,7 @@ Mikrofonabdeckungen haben Filter, die sich mit der Zeit zusetzen und den Klang d
 #### Im Reiter *Implantat*: 
 Grundsätzliche technische Angaben zu Ihrem CI.
 
-- Wählen Sie oben die Seite *LINKS/RECHTS* aus, auf der Sie das CI tragen.
+- Wählen Sie oben die Seite *LINKS*/*RECHTS* aus, auf der Sie das CI tragen.
 - Tragen Sie mindestens Ihren CI Hersteller ein, sofern bekannt, auch Modell usw.
 - Markieren Sie deaktivierte Elektroden unter *AKTIV* als *DEAKTIVIERT* (Häkchen entfernen).
 - Tragen Sie die erfragten Frequenzbänder je Elektrode ein. Voreingestellt sind Standardwerte, die aber bei Ihnen anders sein können. 
@@ -117,7 +117,6 @@ Vergleich der Lautstärken der Elektroden.
 - Für die Seite(n) mit CI machen Sie zunächst nur die Messung *Elektrodenlautstärke*.
 - In dieser Messung werden alle Elektroden paarweise miteinander verglichen, und Sie justieren die Lautstärke, bis sich beide Elektroden gleich laut anhören.
 - Nutzen Sie möglichst Bluetooth zum Streamen für sauberen Klang. Folgen Sie bitte den Bluetooth-Empfehlungen in der Beschreibung des USB-Live-Systems, um Verfälschungen durch Bluetooth Codecs zu vermeiden.
-- Stellen Sie die Lautstärke ihres Computers (oder Smartphones) auf 100% ein, und machen Sie Lautstärkeänderungen nur innerhalb von CImbel. So können Sie die Meßlautstärke sicher reprodizieren.
 - Steuerung der Tests:
   - Justieren Sie mit den *Pfeiltasten* die Lautstärke.
   - Mit der *Leertaste* Ton erneut abspielen.
