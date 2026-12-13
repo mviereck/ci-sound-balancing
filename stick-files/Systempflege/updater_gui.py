@@ -906,8 +906,12 @@ class UpdaterGUI:
         # des inneren Befehls). Bei Fehler zeigt der Updater die letzten Zeilen
         # der Ausgabe rot im Log -- so live-Terminal UND Log-Diagnose.
         self._log("eira: Installer laeuft im Terminal (Passwort nötig) ...")
+        # --bypass-input aktiviert den Unity-Bypass-Sink eira_bypass (pegeltreue
+        # CImbel-Einspeisung). Der Installer setzt daraufhin Environment=
+        # EIRA_BYPASS_INPUT=1 in eira.service. Bei -y bleibt der Bypass sonst aus,
+        # darum hier explizit.
         rc = self._pkexec_im_terminal(
-            [EIRA_INSTALLER, "-y"], "eira-Installer")
+            [EIRA_INSTALLER, "-y", "--bypass-input"], "eira-Installer")
 
         if rc == 0:
             self._log("eira aktualisiert.")
