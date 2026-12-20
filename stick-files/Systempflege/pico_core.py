@@ -3,8 +3,8 @@
 
 Unprivilegiert, CLI-testbar (wie update_core.py und reset_core.py).
 Wird von stick-files/updater_gui.py als Modul importiert (BA 721).
-Benötigt: pa_cli (Qt-Konsolentool, liegt neben den Satz-Dateien in LOKAL)
-für die Firmware-Versionsabfrage.
+Benötigt: pa_cli (Qt-Konsolentool, liegt neben diesem Skript in
+stick-files/Systempflege/) für die Firmware-Versionsabfrage.
 """
 
 import json
@@ -23,7 +23,7 @@ WEBSPACE = "https://www.ci-sound-balancing.org/pico-asha/"
 LOKAL = "/mnt/daten/cimbel-intern/pico-asha"   # Satz-Dateien + behaltene Artefakte
 VERSIONSDATEI = "picoasha-version.json"   # liegt im Webspace UND in LOKAL
 GUI_AKTIV = "PicoASHAGui-aktuell"         # fester Startpfad (Kopie, kein Symlink)
-PA_CLI = str(Path(__file__).resolve().parent / "pa_cli")  # Qt-Konsolentool (neben diesem Skript in stick-files/)
+PA_CLI = str(Path(__file__).resolve().parent / "pa_cli")  # Qt-Konsolentool, liegt neben diesem Skript in stick-files/Systempflege/
 
 # USB-IDs (verifiziert am realen Gerät)
 USB_BETRIEB = (0xcafe, 0x4011)            # Pico-ASHA laeuft, meldet sich als Serial
