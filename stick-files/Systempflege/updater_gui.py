@@ -78,12 +78,21 @@ EIRA_BRANCHES = {
     "original": "main",
     "fork": "feat-unity-bypass-input",
 }
+# Zusatz-Optionen fuer den eira-Installer je Quelle. --bypass-input gibt es nur
+# im Fork (der upstream-Installer kennt die Option nicht und braeche mit
+# "Unbekannte Option" ab). Darum pro Quelle getrennt; "original" bleibt leer,
+# bis der Bypass-PR gemergt ist.
+EIRA_INSTALLER_FLAGS = {
+    "original": [],
+    "fork": ["--bypass-input"],
+}
 # Werks-Default -- bewusst "original", damit der Reparatur-Knopf gleich etwas zu
 # tun hat (der Original-Ordner fehlt auf dem Fork-Stick noch -> "fehlt ganz").
 EIRA_QUELLE = "original"
 EIRA_URL = EIRA_URLS[EIRA_QUELLE]
 EIRA_CLONE = EIRA_ORDNER[EIRA_QUELLE]
 EIRA_BRANCH = EIRA_BRANCHES[EIRA_QUELLE]
+EIRA_EXTRA_FLAGS = EIRA_INSTALLER_FLAGS[EIRA_QUELLE]
 EIRA_INSTALLER = EIRA_CLONE + "/installer_x86.sh"
 
 # Harte Platz-Reserve: so viel freier Platz MUSS auf der Opus-Partition nach
@@ -906,12 +915,13 @@ class UpdaterGUI:
         # des inneren Befehls). Bei Fehler zeigt der Updater die letzten Zeilen
         # der Ausgabe rot im Log -- so live-Terminal UND Log-Diagnose.
         self._log("eira: Installer laeuft im Terminal (Passwort nötig) ...")
-        # --bypass-input aktiviert den Unity-Bypass-Sink eira_bypass (pegeltreue
-        # CImbel-Einspeisung). Der Installer setzt daraufhin Environment=
-        # EIRA_BYPASS_INPUT=1 in eira.service. Bei -y bleibt der Bypass sonst aus,
-        # darum hier explizit.
+        # Quellenabhaengige Zusatz-Optionen (EIRA_EXTRA_FLAGS). Beim Fork ist das
+        # --bypass-input: aktiviert den Unity-Bypass-Sink eira_bypass (pegeltreue
+        # CImbel-Einspeisung), der Installer setzt dann Environment=
+        # EIRA_BYPASS_INPUT=1 in eira.service. Bei "original" leer, weil der
+        # upstream-Installer die Option nicht kennt und sonst abbraeche.
         rc = self._pkexec_im_terminal(
-            [EIRA_INSTALLER, "-y", "--bypass-input"], "eira-Installer")
+            [EIRA_INSTALLER, "-y", *EIRA_EXTRA_FLAGS], "eira-Installer")
 
         if rc == 0:
             self._log("eira aktualisiert.")
