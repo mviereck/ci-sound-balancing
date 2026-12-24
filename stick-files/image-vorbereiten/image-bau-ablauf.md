@@ -12,12 +12,9 @@ Verifizierter Master-Stand: `/dev/sda3` NTFS Label `cimbeldaten`, Grow-Dienst
 
 ---
 
-## Schritt 1 — Aufräum-Skript auf der TEXT-KONSOLE ausführen
+## Schritt 1 — image-vorbereiten.sh (zwei Phasen, Skript erkennt die Umgebung)
 
-**Erst abmelden, dann Strg+Alt+F2 → Text-Konsole → als `cimbel` einloggen.**
-Nicht im laufenden Desktop: Das Skript leert `~/.cache` und erzeugt danach den
-skel; eine laufende XFCE-Sitzung hielte Cache-Dateien offen und würde sie in den
-skel kopieren. Das Skript **verweigert** sich, solange ein Desktop läuft.
+Das Skript läuft zweimal, in zwei Umgebungen — es erkennt selbst, wo es ist:
 
 ```bash
 cd /mnt/daten/cimbel-intern/git/ci-sound-balancing/stick-files/image-vorbereiten
@@ -25,15 +22,30 @@ bash image-vorbereiten.sh --trockenlauf   # erst ansehen
 bash image-vorbereiten.sh                 # dann scharf
 ```
 
-Ablauf im Skript:
+**Phase 1 — im Desktop (XFCE läuft):** Das Skript löscht nichts, sondern zeigt
+eine Checkliste mit dem, was nur mit laufendem Desktop geht:
+- **Systempflege-Updates** alle ausführen (CImbel, eira, Pico-ASHA, Audios,
+  System) — das Aufräum-Skript installiert/aktualisiert nichts, Updates müssen
+  vorher manuell gezogen sein.
+- **Thunar „Verborgene Dateien anzeigen" ausschalten** (Strg+H).
 
-- **A) Aufräumen:** journal → 1 MB · `apt clean` + `autoremove` (Vorschau +
-  Bestätigung) · `~/.cache` ganz · Firefox-Profil `security_state`+`storage`
-  (Profil bleibt) · `__pycache__` · `~/.bash_history` · beide Papierkörbe
-  (home ext4 + NTFS) · `~/.local/share/eira` (BT-Keys/CI-MAC) · mosaic-Cache.
+Danach abmelden → **Strg+Alt+F2** (Text-Konsole) → als `cimbel` einloggen →
+Skript erneut starten. (Grund für die Konsole: Phase 2 leert `~/.cache` und
+erzeugt den skel; eine laufende XFCE-Sitzung hielte Cache-Dateien offen und
+würde sie in den skel kopieren.)
+
+**Phase 2 — auf der Text-Konsole (keine Sitzung):**
+
+- **A) Aufräumen:** journal → 1 MB · `apt clean` · `autoremove` (nur wenn
+  wirklich Pakete anstehen — zeigt dann die echte Liste und fragt; bei 0 wird
+  kommentarlos übersprungen) · `~/.cache` ganz · Firefox-Profil
+  `security_state`+`storage` (Profil bleibt) · `__pycache__` ·
+  `~/.bash_history` · beide Papierkörbe (home ext4 + NTFS) ·
+  `~/.local/share/eira` (BT-Keys/CI-MAC) · mosaic-Cache.
 - **B) Prüfen:** Grow-Dienst+Marker · NTFS-Label `cimbeldaten` · EFI-Fallback ·
-  Opus-Minimum · Passwort-Hinweis `cimbel` · kein Firefox. **Offene Warnung
-  stoppt vor Schritt C.**
+  Opus = **nur** das Minimum `testsaetze-hagermann` (jede weitere Audio-Kategorie
+  wird als Ballast gemeldet) · Passwort-Hinweis `cimbel` · kein Firefox.
+  **Offene Warnung stoppt vor Schritt C.**
 - **C) skel neu erzeugen** (manuelles Tor) — **zwingend nach A**, sonst wandern
   die gelöschten Daten über den alten skel doch ins Image.
 - **Z) SSH kappen** (allerletzter Schritt) — Snapshot-Tor, dann Host-Keys löschen
