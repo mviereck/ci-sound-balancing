@@ -282,11 +282,13 @@ eira-Keys/Caches, mit korrigierter XDG-/mosaic-Config). Das Skript ruft dafuer
   python3 $RESET_CORE skel-erzeugen
 selbst auf. Muss NACH dem Aufraeumen passieren, sonst landen die geloeschten
 Daten ueber den alten skel doch wieder im Image."; then
+  # skel-erzeugen schreibt nach /usr/local/share/cimbel-skel (root) -> sudo.
+  # HOME ist in reset_core.py fest /home/cimbel, daher unter sudo korrekt.
   if [ "$TROCKEN" -eq 1 ]; then
-    printf '  [trocken] python3 %s skel-erzeugen\n' "$RESET_CORE"
+    printf '  [trocken] sudo python3 %s skel-erzeugen\n' "$RESET_CORE"
   else
     log "skel wird erzeugt ..."
-    if python3 "$RESET_CORE" skel-erzeugen; then
+    if sudo python3 "$RESET_CORE" skel-erzeugen; then
       ok "skel-Werkskopie neu erzeugt"
     else
       warn "skel-erzeugen fehlgeschlagen -- Ausgabe oben pruefen!"
