@@ -8,26 +8,34 @@ nicht nur beim harten Abziehen. Das deckt sich mit vielfach dokumentierten
 als stabil beleumundet. Kein Formatwechsel: derselbe NTFS-Datenbestand, nur ein
 anderer Treiber.
 
+**Nur die kleine NTFS-Partition ist betroffen.** Die große Datenpartition
+`/mnt/daten` (die „alles trägt": CImbel-Code, Audios, Nutzerdaten) ist **ext4**
+— Kernel-Standardtreiber, stabil, keine Härtung nötig. NTFS gibt es auf dem
+Stick nur noch als **kleine 2-GB-Partition** `/mnt/ntfs_backup_messung` (trägt
+nur Kopien der Meßergebnisse, damit ein Windows-PC sie lesen kann). Für die
+gilt die Härtung unten.
+
 Der Treiber wird an **zwei** Stellen gewählt — beide müssen umgestellt werden:
 
-1. **`/etc/fstab`** — für die fest gemountete Datenpartition `/mnt/daten`.
+1. **`/etc/fstab`** — für die fest gemountete kleine NTFS-Partition
+   `/mnt/ntfs_backup_messung`.
 2. **`/etc/udisks2/mount_options.conf`** — für alle vom Desktop-Automounter
    (udisks2) gemounteten NTFS-Volumes, insbesondere **interne Windows-Platten**,
    die der Nutzer im gebooteten Stick-Linux im Dateimanager öffnet. Die fstab
    greift dort **nicht**.
 
-## 1. Datenpartition /mnt/daten (fstab)
+## 1. Kleine NTFS-Partition /mnt/ntfs_backup_messung (fstab)
 
-Die NTFS-Datenpartition (Label `cimbeldaten`, UUID `4227A80E05C9078A`) wird über
-`/etc/fstab` gemountet — jetzt mit dem Treiber `ntfs-3g` statt `ntfs3`. **Der
-Treiberwechsel selbst ist die Maßnahme** gegen die beobachtete Korruption, denn
-die trat im normalen Betrieb ohne harten Abschaltvorgang auf und ist auf `ntfs3`
-zurückzuführen.
+Die kleine NTFS-Partition (Label `ntfs_backup_messung`, Serial
+`02B074EA0B24B761`) wird über `/etc/fstab` gemountet — mit dem Treiber
+`ntfs-3g` statt `ntfs3`. **Der Treiberwechsel selbst ist die Maßnahme** gegen
+die beobachtete Korruption, denn die trat im normalen Betrieb ohne harten
+Abschaltvorgang auf und ist auf `ntfs3` zurückzuführen.
 
 ### fstab-Zeile
 
 ```
-UUID=4227A80E05C9078A  /mnt/daten  ntfs-3g  defaults,uid=1000,gid=1000,umask=000,nofail,noatime  0  0
+UUID=02B074EA0B24B761  /mnt/ntfs_backup_messung  ntfs-3g  defaults,uid=1000,gid=1000,umask=000,nofail,noatime  0  0
 ```
 
 - **`noatime`** — bloßes Lesen erzeugt keine atime-Schreibvorgänge.
@@ -35,8 +43,8 @@ UUID=4227A80E05C9078A  /mnt/daten  ntfs-3g  defaults,uid=1000,gid=1000,umask=000
 
 **Bewusst ohne `sync`.** `sync` (synchrones Durchschreiben, kein verzögerter
 Cache) schützt nur gegen den **harten Abzug / Stromverlust** — ein hier als
-unwahrscheinlich eingeschätztes Szenario — und kostet spürbar Schreibtempo
-(git-pull, Opus-Download). Der eigentliche Schaden kam vom Treiber, nicht vom
+unwahrscheinlich eingeschätztes Szenario — und kostet Schreibtempo. Der
+eigentliche Schaden kam vom Treiber, nicht vom
 Cache; darum wird auf `sync` verzichtet. Wer das Abzug-Risiko dennoch absichern
 will: `sync` (maximal, langsam) oder `cache=strict` (nur Metadaten synchron,
 performance-schonender) an die Optionsliste anhängen. Das Kernel-`ntfs3`-only
@@ -67,31 +75,32 @@ Repo: `stick-files/firstboot_grow/mount_options.conf` (namensgleich).
   auch `ntfs-3g` bedient das NTFS-Journal nur eingeschränkt — 100 %
   Crash-Sicherheit gibt es bei NTFS unter Linux nicht.
 - **Preis von `ntfs-3g`:** FUSE-Userspace ist generell langsamer als der
-  Kernel-Treiber. Bei normaler Stick-Nutzung (gelegentlich Dokumente/Messdaten,
-  Audio lesen) kaum merkbar; spürbar nur bei vielen kleinen Dateien (git-pull in
-  `cimbel-intern/git`, großer Opus-Download). Die Stabilität ist das wert.
+  Kernel-Treiber. Auf der kleinen NTFS liegen nur gelegentliche Ergebnis-Kopien
+  (wenige kleine Dateien) — der Geschwindigkeitsnachteil fällt dort nicht ins
+  Gewicht; die Stabilität ist das wert. (Die große, viel beschriebene
+  Datenpartition ist ohnehin ext4, nicht betroffen.)
 
 ## Einrichtung (als root auf dem Master)
 
 ```
-# --- A. Datenpartition /mnt/daten: Treiber ntfs3 -> ntfs-3g ----------------
+# --- A. kleine NTFS /mnt/ntfs_backup_messung: Treiber ntfs-3g --------------
 
 # 1. fstab sichern
 sudo cp /etc/fstab /etc/fstab.bak-vor-ntfs3g
 
-# 2. /mnt/daten-Zeile: Treiber-Feld von ntfs3 auf ntfs-3g. Von Hand prüfen ist
-#    hier sicherer als ein sed:
+# 2. NTFS-Zeile mit Treiber ntfs-3g eintragen. Von Hand prüfen ist hier
+#    sicherer als ein sed:
 sudoedit /etc/fstab
 # Zielzeile:
-# UUID=4227A80E05C9078A  /mnt/daten  ntfs-3g  defaults,uid=1000,gid=1000,umask=000,nofail,noatime  0  0
+# UUID=02B074EA0B24B761  /mnt/ntfs_backup_messung  ntfs-3g  defaults,uid=1000,gid=1000,umask=000,nofail,noatime  0  0
 
 # 3. prüfen
-grep daten /etc/fstab      # -> ...ntfs-3g...,nofail,noatime  0  0
+grep ntfs_backup_messung /etc/fstab   # -> ...ntfs-3g...,nofail,noatime  0  0
 
 # 4. ohne Reboot neu mounten und verifizieren
 sudo systemctl daemon-reload
-sudo umount /mnt/daten && sudo mount /mnt/daten
-mount | grep daten        # -> "fuseblk" bestätigt, dass ntfs-3g (FUSE) greift
+sudo umount /mnt/ntfs_backup_messung && sudo mount /mnt/ntfs_backup_messung
+mount | grep ntfs_backup_messung      # -> "fuseblk" bestätigt, dass ntfs-3g (FUSE) greift
 
 # --- B. udisks2: interne Windows-Platten ebenfalls über ntfs-3g -------------
 

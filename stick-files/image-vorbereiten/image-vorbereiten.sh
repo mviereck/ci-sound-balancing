@@ -44,7 +44,7 @@ OPUS_MIN_NAME="testsaetze-hagermann"          # einzige erlaubte Audio-Kategorie
 EIRA_DATA="$HOME/.local/share/eira"
 MOSAIC_DB="$HOME/.local/share/mosaic/cache.db"
 TRASH_HOME="$HOME/.local/share/Trash"
-TRASH_NTFS="/mnt/daten/.Trash-1000"
+TRASH_DATEN="/mnt/daten/.Trash-1000"
 GROW_UNIT="cimbel-firstboot-grow.service"
 GROW_MARKER="/var/lib/cimbel/firstboot-grow-done"
 EFI_FALLBACK="/boot/efi/EFI/BOOT/BOOTX64.EFI"
@@ -193,9 +193,9 @@ do_rm "$HOME/.bash_history"
 log "A8  Papierkorb home leeren ($TRASH_HOME)"
 do_rm "$TRASH_HOME/files"/* "$TRASH_HOME/info"/*
 
-# A9 Papierkorb NTFS
-log "A9  Papierkorb NTFS leeren ($TRASH_NTFS)"
-do_rm "$TRASH_NTFS/files"/* "$TRASH_NTFS/info"/*
+# A9 Papierkorb der Datenpartition (ext4, /mnt/daten)
+log "A9  Papierkorb Datenpartition leeren ($TRASH_DATEN)"
+do_rm "$TRASH_DATEN/files"/* "$TRASH_DATEN/info"/*
 
 # A18 eira-Laufzeitdaten
 log "A18 eira-Daten entfernen ($EIRA_DATA) -- persoenliche BT-Keys/CI-MAC"
@@ -221,14 +221,16 @@ else
   ok "kein Grow-Marker"
 fi
 
-# B2 NTFS-Label
+# B2 ext4-Label der Datenpartition (/mnt/daten). Der Grow-Dienst erkennt die
+# zu vergroessernde Partition u.a. am Label "cimbeldaten" -- stimmt es nicht,
+# waechst der Stick nicht.
 DATEN_DEV="$(findmnt -no SOURCE /mnt/daten 2>/dev/null || true)"
 DATEN_LABEL="$(lsblk -no LABEL "$DATEN_DEV" 2>/dev/null | head -n1 || true)"
 if [ "$DATEN_LABEL" = "$DATEN_LABEL_SOLL" ]; then
-  ok "NTFS-Label = '$DATEN_LABEL_SOLL' ($DATEN_DEV)"
+  ok "ext4-Label = '$DATEN_LABEL_SOLL' ($DATEN_DEV)"
 else
-  warn "NTFS-Label ist '$DATEN_LABEL' statt '$DATEN_LABEL_SOLL'. \
-Beheben (ungemountet): sudo ntfslabel $DATEN_DEV $DATEN_LABEL_SOLL"
+  warn "ext4-Label ist '$DATEN_LABEL' statt '$DATEN_LABEL_SOLL'. \
+Beheben (gemountet moeglich): sudo e2label $DATEN_DEV $DATEN_LABEL_SOLL"
 fi
 
 # B3 EFI-Fallback (root-only; "nicht pruefbar" != "fehlt")

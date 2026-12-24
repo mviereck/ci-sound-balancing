@@ -1,6 +1,6 @@
 # Erstboot-Vergrößerung einrichten (einmalig beim Image-Bau)
 
-Diese Dateien sorgen dafür, dass sich die NTFS-Datenpartition beim **ersten
+Diese Dateien sorgen dafür, dass sich die ext4-Datenpartition beim **ersten
 Boot** automatisch auf die volle Stickgröße vergrößert. Einzurichten **einmal
 auf dem Master**, bevor das Auslieferungs-Image gebaut wird.
 
@@ -11,7 +11,7 @@ umbenannt (das verhindert divergierende Namen).
 
 | Datei (Repo, in `stick-files/firstboot_grow/`) | Ziel auf dem Stick | Warum dorthin |
 |---|---|---|
-| `cimbel-firstboot-grow.sh` | `/usr/local/sbin/cimbel-firstboot-grow.sh` | **ext4-Systempartition**, NICHT `/mnt/daten` — das Skript unmountet `/mnt/daten` und darf nicht auf der Partition liegen, die es aushängt. |
+| `cimbel-firstboot-grow.sh` | `/usr/local/sbin/cimbel-firstboot-grow.sh` | **ext4-Systempartition**, NICHT `/mnt/daten` (Infrastruktur gehört nicht auf die bewegliche Datenpartition). |
 | `cimbel-firstboot-grow.service` | `/etc/systemd/system/cimbel-firstboot-grow.service` | systemd-Unit-Verzeichnis. |
 
 Die Repo-Kopien sind die **Pflege-Quelle** (versioniert). Sie laufen nicht von
@@ -19,24 +19,26 @@ dort — der Image-Bau kopiert sie namensgleich an die Zielorte oben.
 
 ## Paket-Voraussetzung
 
-`growpart` steckt im Paket **`cloud-guest-utils`**, `ntfsresize` in
-**`ntfs-3g`**. Beide müssen im Image installiert sein:
+`growpart` steckt im Paket **`cloud-guest-utils`**; `resize2fs` ist Teil von
+**`e2fsprogs`** (Debian-Basissystem, i.d.R. schon vorhanden). `ntfs-3g` wird
+weiterhin für die kleine NTFS-Partition gebraucht (fstab-Mount + udisks2-
+Härtung), nicht mehr fürs Vergrößern. Sicherheitshalber:
 
 ```
-sudo apt install cloud-guest-utils ntfs-3g
+sudo apt install cloud-guest-utils e2fsprogs ntfs-3g
 ```
 
-(`ntfs-3g` ist für die NTFS-Datenpartition ohnehin vorhanden; `growpart`
+(`resize2fs`/`e2fsprogs` ist i.d.R. schon da; `growpart`
 meist noch nicht — unbedingt mit aufnehmen.)
 
 **Volume-Label `cimbeldaten` erforderlich.** Das Skript vergrößert nur eine
-Partition, deren NTFS-Label `cimbeldaten` ist (dritter Sicherheits-Riegel
-neben „letzte Partition des Bootmediums" + „ntfs"). Label prüfen/setzen
-(ungemountet):
+Partition, deren ext4-Label `cimbeldaten` ist (dritter Sicherheits-Riegel
+neben „letzte Partition des Bootmediums" + „ext4"). Label prüfen/setzen
+(ext4 erlaubt das auch gemountet):
 
 ```
-sudo ntfslabel /dev/sdXN              # anzeigen
-sudo ntfslabel /dev/sdXN cimbeldaten  # setzen, falls nötig
+sudo e2label /dev/sdXN              # anzeigen
+sudo e2label /dev/sdXN cimbeldaten  # setzen, falls nötig
 ```
 
 ## Einrichtung (als root auf dem Master)
@@ -100,17 +102,12 @@ sudo bash /usr/local/sbin/cimbel-firstboot-grow.sh --trockenlauf
 - Fehlschlag blockiert den Boot nicht (Stick bleibt nutzbar, nur evtl. mit
   weniger Platz).
 
-## Hinweis Windows
-
-`ntfsresize` markiert das NTFS nach dem Vergrößern für einen Konsistenz-Check.
-Unter Linux (ntfs-3g) unkritisch. Steckt der Nutzer den Stick **vor** dem ersten
-Linux-Boot direkt in einen Windows-PC, könnte Windows einmalig `chkdsk` zeigen
-— harmlos. Normalerweise bootet der Stick zuerst Linux, dann ist das erledigt.
-
 ## NTFS-Treiber: ntfs-3g statt ntfs3
 
-Die NTFS-Datenpartition und alle vom Nutzer geöffneten internen Windows-Platten
-werden bewusst über **`ntfs-3g`** (FUSE) statt den Kernel-Treiber `ntfs3`
-gemountet — `ntfs3` (6.12) hat Datenkorruption verursacht. Zwei Konfigurations-
-stellen, Einrichtung und Begründung in **`MOUNT_HAERTUNG.md`**; die udisks2-
-Muster-Datei liegt als `mount_options.conf` in diesem Ordner.
+Die kleine NTFS-Partition (`/mnt/ntfs_backup_messung`, nur Ergebnis-Kopien)
+und alle vom Nutzer geöffneten internen Windows-Platten werden bewusst über
+**`ntfs-3g`** (FUSE) statt den Kernel-Treiber `ntfs3` gemountet — `ntfs3`
+(6.12) hat Datenkorruption verursacht. Die große Datenpartition ist ext4 und
+nicht betroffen. Zwei Konfigurationsstellen, Einrichtung und Begründung in
+**`MOUNT_HAERTUNG.md`**; die udisks2-Muster-Datei liegt als
+`mount_options.conf` in diesem Ordner.

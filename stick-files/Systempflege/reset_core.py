@@ -6,7 +6,7 @@ leert /home/cimbel link-sicher -- AUSSER dem Schreibtisch -- und befuellt es
 aus der Werks-Kopie /usr/local/share/cimbel-skel/. Der Schreibtisch bleibt
 erhalten und wird nur aus der Werks-Kopie ueberschrieben (Stick-Starter
 repariert, persoenliche Dateien des Nutzers dort bleiben). Persoenliche
-Daten (Dokumente/Bilder/... auf der NTFS-Datenpartition) werden NICHT
+Daten (Dokumente/Bilder/... auf der ext4-Datenpartition) werden NICHT
 angefasst -- sie liegen hinter Symlinks, die link-sicher nur als Link
 ersetzt werden. Laeuft vollstaendig als User -- home gehoert ihm, die
 Werks-Kopie wird nur gelesen (beim Image-Bau welt-lesbar angelegt).
@@ -17,7 +17,7 @@ Sub-Kommandos:
   skel-erzeugen  -- Werks-Kopie aus dem aktuellen home erzeugen (Wartung)
 
 LINK-SICHERHEIT (siehe Konzept_Offline_Stick.md):
-Im home liegen Symlinks auf die NTFS-Datenpartition, u.a.
+Im home liegen Symlinks auf die ext4-Datenpartition, u.a.
   ~/Downloads  -> /mnt/daten/Nutzerdaten/Downloads
   <Musik>/...  -> /mnt/daten/cimbel-intern/opus   (12 GB Audio, Stoeber-Link)
 sowie die uebrigen Datenordner (Dokumente/Bilder/... -> Nutzerdaten/). Ein

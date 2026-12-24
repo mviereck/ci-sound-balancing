@@ -6,9 +6,10 @@ Umgebungen, nicht verwechseln:
 - **VM-Master** (`CImbelUSB`, in VirtualBox): hier wird aufgeräumt und geprüft.
 - **Dev-Rechner** (`p50`): hier wird das Image aus dem VDI gebaut.
 
-Verifizierter Master-Stand: `/dev/sda3` NTFS Label `cimbeldaten`, Grow-Dienst
-`enabled` ohne Marker, skel-Quelle `/usr/local/share/cimbel-skel`, EFI-Fallback
-`BOOTX64.EFI` vorhanden.
+Verifizierter Master-Stand: `/dev/sda4` ext4 Label `cimbeldaten` (Datenpartition,
+`/mnt/daten`), `/dev/sda3` NTFS Label `ntfs_backup_messung` (klein, nur
+Ergebnis-Kopien, `/mnt/ntfs_backup_messung`), Grow-Dienst `enabled` ohne Marker,
+skel-Quelle `/usr/local/share/cimbel-skel`, EFI-Fallback `BOOTX64.EFI` vorhanden.
 
 ---
 
@@ -40,9 +41,9 @@ würde sie in den skel kopieren.)
   wirklich Pakete anstehen — zeigt dann die echte Liste und fragt; bei 0 wird
   kommentarlos übersprungen) · `~/.cache` ganz · Firefox-Profil
   `security_state`+`storage` (Profil bleibt) · `__pycache__` ·
-  `~/.bash_history` · beide Papierkörbe (home ext4 + NTFS) ·
+  `~/.bash_history` · beide Papierkörbe (home ext4 + Datenpartition ext4) ·
   `~/.local/share/eira` (BT-Keys/CI-MAC) · mosaic-Cache.
-- **B) Prüfen:** Grow-Dienst+Marker · NTFS-Label `cimbeldaten` · EFI-Fallback ·
+- **B) Prüfen:** Grow-Dienst+Marker · ext4-Label `cimbeldaten` · EFI-Fallback ·
   Opus = **nur** das Minimum `testsaetze-hagermann` (jede weitere Audio-Kategorie
   wird als Ballast gemeldet) · Passwort-Hinweis `cimbel` · kein Firefox.
   **Offene Warnung stoppt vor Schritt C.**
@@ -65,8 +66,10 @@ Muss aus sein, sonst inkonsistentes Dateisystem im Image
 sudo /home/lauscher/git/ci-sound-balancing/.scripts/wartung/stick-image-bauen.sh
 ```
 
-VDI → RAW (Original nur gelesen), **freien Platz nullen** (zerofree ext4,
-Nullfile FAT+NTFS), `pigz -9`. Ergebnis: `CImbel-Stick-NTFS_<datum>.img.gz` in
+VDI → RAW (Original nur gelesen), **freien Platz nullen** (zerofree ext4 p2+p4,
+Nullfile FAT p1); die kleine NTFS p3 wird komplett verworfen und frisch, leer
+angelegt (`mkntfs` + Serial auf fstab-Wert); `pigz -9`. Ergebnis:
+`CImbel-Stick-NTFS_<datum>.img.gz` in
 `/mnt/xbox/lauscher/cimbel-stick-image`. Das Nullen drückt nur *freien* Platz
 auf nichts — die Verkleinerung kommt aus dem Aufräumen in Schritt 1.
 
@@ -89,13 +92,13 @@ mit. Hier dokumentiert, damit sie bei einem Master-Neuaufbau nicht vergessen
 werden:
 
 - **XDG-Benutzerordner** (`~/.config/user-dirs.dirs`): Download/Dokumente/Musik/
-  Bilder/Videos zeigen auf `$HOME/<Ordner>` (Symlinks → NTFS/Nutzerdaten).
-  Desktop = `$HOME/Schreibtisch`.
+  Bilder/Videos zeigen auf `$HOME/<Ordner>` (Symlinks → ext4-Datenpartition,
+  `/mnt/daten/Nutzerdaten`). Desktop = `$HOME/Schreibtisch`.
 - **Templates + PublicShare entfernt** — aus `~/.config/user-dirs.dirs` **und**
   aus `/etc/xdg/user-dirs.defaults` (sonst legt `xdg-user-dirs-update` sie beim
   Login neu an). Login-fest verifiziert.
 - **mosaic Download-Ziel:** `mosaic config --download-dir ~/Dokumente/mosaic-papers`
-  → `~/.config/mosaic/config.toml` (folgt dem Symlink auf die NTFS-Partition).
+  → `~/.config/mosaic/config.toml` (folgt dem Symlink auf die ext4-Datenpartition).
 
 ## Was bewusst im Image bleibt
 

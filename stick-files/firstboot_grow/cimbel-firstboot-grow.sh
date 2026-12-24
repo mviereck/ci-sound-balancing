@@ -1,5 +1,5 @@
 #!/bin/bash
-# cimbel-firstboot-grow.sh -- vergroessert beim ersten Boot die NTFS-
+# cimbel-firstboot-grow.sh -- vergroessert beim ersten Boot die ext4-
 # Datenpartition auf die volle Stickgroesse.
 #
 # Hintergrund (Konzept_Offline_Stick.md, "Herstellung / Skalierung"):
@@ -9,15 +9,17 @@
 # ueber den Teilmengen-Download nachgeladene Audio-Bestand hineinpasst.
 # Laeuft automatisch (systemd-oneshot), der Nutzer merkt nichts.
 #
-# Reihenfolge (verifiziert, ntfsresize(8)/growpart): erst die Partition
-# nachziehen (growpart), dann das NTFS ausdehnen (ntfsresize DEVICE ohne
-# --size = fuellt die Partition). ntfsresize braucht die Partition
-# UNMONTIERT -- deshalb unmountet das Skript /mnt/daten selbst, resized,
-# mountet wieder. Beim allerersten Boot ist dort noch nichts in Benutzung.
+# Reihenfolge (growpart + resize2fs): erst die Partition nachziehen
+# (growpart), dann das ext4 ausdehnen (resize2fs DEVICE ohne Groesse =
+# fuellt die Partition). resize2fs arbeitet ONLINE -- /mnt/daten muss NICHT
+# ausgehaengt werden (anders als frueher NTFS/ntfsresize).
+#
+# Die Datenpartition ist jetzt die LETZTE Partition am Stick-Ende und ext4;
+# davor liegt eine kleine, fixe NTFS-Partition (nur Ergebnis-Kopien), die
+# NICHT vergroessert wird.
 #
 # DIESES SKRIPT LIEGT ZUR LAUFZEIT AUF DER ext4-SYSTEMPARTITION
-# (/usr/local/sbin/), NICHT auf /mnt/daten -- es unmountet /mnt/daten und
-# wuerde sich sonst selbst den Boden entziehen. Die Repo-Kopie unter
+# (/usr/local/sbin/), NICHT auf /mnt/daten. Die Repo-Kopie unter
 # stick-files/firstboot_grow/ ist die PFLEGE-Quelle; der Image-Bau kopiert
 # sie namensgleich nach /usr/local/sbin/ (s. INSTALL.md).
 #
@@ -25,14 +27,14 @@
 # Schritt ist):
 #   1. Marker-Datei: ist der Grow schon erfolgreich durch, sofort raus.
 #   2. Ziel-Identifikation (dreifach): NUR die LETZTE Partition des
-#      BOOT-Mediums, nur wenn NTFS, nur wenn Label "cimbeldaten". Das
+#      BOOT-Mediums, nur wenn ext4, nur wenn Label "cimbeldaten". Das
 #      Boot-Medium wird aus der Root-Partition abgeleitet (findmnt /), nicht
 #      geraten -- kein Fehlgriff auf ein zweites eingestecktes Medium.
 #   3. Freiraum-Pruefung: nur vergroessern, wenn hinter der Partition
 #      wirklich nennenswerter freier Platz ist -- sonst No-Op (macht das
 #      Skript idempotent, auch ohne Marker).
 #   4. set -euo pipefail: bricht bei jedem Fehler ab, bevor etwas Halbes
-#      passiert; der Marker wird erst NACH erfolgreichem ntfsresize gesetzt.
+#      passiert; der Marker wird erst NACH erfolgreichem resize2fs gesetzt.
 #
 # Manuell testbar:  sudo bash cimbel-firstboot-grow.sh --trockenlauf
 set -euo pipefail
@@ -101,21 +103,21 @@ if [ -z "$PART_NUM" ]; then
     exit 1
 fi
 
-# --- 2. ist die letzte Partition wirklich unsere NTFS-Datenpartition? -------
-# Dreifache Bedingung: letzte Partition (oben ermittelt) UND ntfs UND das
+# --- 2. ist die letzte Partition wirklich unsere ext4-Datenpartition? -------
+# Dreifache Bedingung: letzte Partition (oben ermittelt) UND ext4 UND das
 # Volume-Label "cimbeldaten". Das Label ist der dritte Riegel zusaetzlich zur
 # Boot-Medium-Eingrenzung -- vergroessert nur die wirklich gemeinte Partition.
 FSTYPE="$(lsblk -no FSTYPE "$LAST_PART" || true)"
-if [ "$FSTYPE" != "ntfs" ]; then
-    log "Letzte Partition $LAST_PART ist $FSTYPE, nicht ntfs -- NICHTS getan." >&2
+if [ "$FSTYPE" != "ext4" ]; then
+    log "Letzte Partition $LAST_PART ist $FSTYPE, nicht ext4 -- NICHTS getan." >&2
     exit 1
 fi
 LABEL="$(lsblk -no LABEL "$LAST_PART" 2>/dev/null | sed 's/[[:space:]]*$//' || true)"
 if [ "$LABEL" != "cimbeldaten" ]; then
-    log "Letzte NTFS-Partition $LAST_PART hat Label '$LABEL', nicht 'cimbeldaten' -- NICHTS getan." >&2
+    log "Letzte ext4-Partition $LAST_PART hat Label '$LABEL', nicht 'cimbeldaten' -- NICHTS getan." >&2
     exit 1
 fi
-log "Ziel: $LAST_PART (Partition $PART_NUM auf $DISK), ntfs, Label cimbeldaten."
+log "Ziel: $LAST_PART (Partition $PART_NUM auf $DISK), ext4, Label cimbeldaten."
 
 # --- 3. gibt es ueberhaupt freien Platz dahinter? ---------------------------
 # growpart --dry-run meldet, ob/wie weit sich die Partition vergroessern
@@ -130,7 +132,7 @@ if echo "$GROW_DRY" | grep -qi "NOCHANGE"; then
 fi
 
 if [ "$TROCKEN" -eq 1 ]; then
-    log "TROCKENLAUF: wuerde jetzt growpart + ntfsresize ausfuehren. Ende."
+    log "TROCKENLAUF: wuerde jetzt growpart + resize2fs ausfuehren. Ende."
     exit 0
 fi
 
@@ -140,28 +142,15 @@ growpart "$DISK" "$PART_NUM"
 # Kernel die neue Groesse einlesen lassen.
 partprobe "$DISK" || udevadm settle || true
 
-# --- 5. /mnt/daten unmounten (ntfsresize braucht unmontiert) ----------------
-WAR_GEMOUNTET=0
-if mountpoint -q "$DATEN_MOUNT"; then
-    WAR_GEMOUNTET=1
-    log "Unmounte $DATEN_MOUNT fuer den Resize ..."
-    umount "$DATEN_MOUNT"
-fi
+# --- 5. ext4 ausdehnen (online, kein umount noetig) -------------------------
+# resize2fs vergroessert ein ext4 auch im GEMOUNTETEN Zustand (online). Ohne
+# Groessenangabe fuellt es die (jetzt groessere) Partition ganz aus. Darum
+# muss /mnt/daten nicht ausgehaengt werden -- anders als beim frueheren NTFS
+# (ntfsresize brauchte die Partition unmontiert).
+log "Dehne ext4 auf $LAST_PART aus (online) ..."
+resize2fs "$LAST_PART"
 
-# --- 6. NTFS ausdehnen -------------------------------------------------------
-# Ohne --size: ntfsresize fuellt die (jetzt groessere) Partition ganz aus.
-# ntfsresize markiert das FS fuer einen Konsistenz-Check; unter Linux (ntfs-3g)
-# unkritisch, nur ein spaeterer Windows-Boot zeigt einmalig chkdsk.
-log "Dehne NTFS auf $LAST_PART aus ..."
-ntfsresize --force "$LAST_PART"
-
-# --- 7. wieder mounten -------------------------------------------------------
-if [ "$WAR_GEMOUNTET" -eq 1 ]; then
-    log "Mounte $DATEN_MOUNT wieder ..."
-    mount "$DATEN_MOUNT"
-fi
-
-# --- 8. Marker setzen + Dienst stilllegen -----------------------------------
+# --- 6. Marker setzen + Dienst stilllegen -----------------------------------
 mkdir -p "$(dirname "$MARKER")"
 : > "$MARKER"
 log "Fertig: Datenpartition auf volle Stickgroesse vergroessert."
