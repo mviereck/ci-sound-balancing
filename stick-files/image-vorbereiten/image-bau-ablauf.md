@@ -46,8 +46,11 @@ würde sie in den skel kopieren.)
   Opus = **nur** das Minimum `testsaetze-hagermann` (jede weitere Audio-Kategorie
   wird als Ballast gemeldet) · Passwort-Hinweis `cimbel` · kein Firefox.
   **Offene Warnung stoppt vor Schritt C.**
-- **C) skel neu erzeugen** (manuelles Tor) — **zwingend nach A**, sonst wandern
-  die gelöschten Daten über den alten skel doch ins Image.
+- **C) skel neu erzeugen** (Abfrage j/n; bei j ruft das Skript
+  `reset_core.py skel-erzeugen` selbst auf — kein Terminalwechsel) —
+  **zwingend nach A**, sonst wandern die gelöschten Daten über den alten skel
+  doch ins Image. Läuft bei **jedem** Image-Bau erneut, weil A das home jedesmal
+  verändert.
 - **Z) SSH kappen** (allerletzter Schritt) — Snapshot-Tor, dann Host-Keys löschen
   + `openssh-server` purgen. **Vorher VM-Snapshot!** Danach kein SSH mehr.
 

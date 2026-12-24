@@ -272,16 +272,29 @@ if [ "$WARNUNGEN" -gt 0 ] && [ "$TROCKEN" -eq 0 ]; then
 fi
 
 # ----- C) skel neu erzeugen (nach A!) ---------------------------------------
+# Das Skript ruft reset_core.py skel-erzeugen nach Bestaetigung SELBST auf
+# (kein Terminalwechsel). Muss nach Block A laufen, sonst traegt der skel den
+# alten, unbereinigten home-Stand (inkl. eira-Keys) ins Image.
 log "C) skel-Werkskopie"
-manuelles_tor "skel-Werkskopie neu erzeugen (nach dem Aufraeumen!)" \
-"Jetzt (als cimbel) ausfuehren:
-
-    python3 $RESET_CORE skel-erzeugen
-
-Traegt den aufgeraeumten home-Stand (ohne eira-Keys/Caches, mit korrigierter
-XDG-/mosaic-Config) in den skel. Ohne diesen Schritt NACH dem Aufraeumen landen
-die geloeschten Daten ueber den alten skel doch wieder im Image." \
-  || warn "skel NICHT neu erzeugt -- Image traegt evtl. alten home-Stand!"
+if manuelles_tor "skel-Werkskopie jetzt neu erzeugen?" \
+"Erzeugt die Werks-Kopie aus dem GERADE aufgeraeumten home-Stand (ohne
+eira-Keys/Caches, mit korrigierter XDG-/mosaic-Config). Das Skript ruft dafuer
+  python3 $RESET_CORE skel-erzeugen
+selbst auf. Muss NACH dem Aufraeumen passieren, sonst landen die geloeschten
+Daten ueber den alten skel doch wieder im Image."; then
+  if [ "$TROCKEN" -eq 1 ]; then
+    printf '  [trocken] python3 %s skel-erzeugen\n' "$RESET_CORE"
+  else
+    log "skel wird erzeugt ..."
+    if python3 "$RESET_CORE" skel-erzeugen; then
+      ok "skel-Werkskopie neu erzeugt"
+    else
+      warn "skel-erzeugen fehlgeschlagen -- Ausgabe oben pruefen!"
+    fi
+  fi
+else
+  warn "skel NICHT neu erzeugt -- Image traegt evtl. alten home-Stand!"
+fi
 
 # ----- Z) SSH kappen (allerletzter Schritt) ---------------------------------
 log "Z) SSH-Zugang entfernen (allerletzter Schritt)"
