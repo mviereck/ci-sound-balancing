@@ -39,6 +39,11 @@ REPO_ROOT = "/mnt/daten/cimbel-intern/git/ci-sound-balancing"
 LOKALE_VERSION = REPO_ROOT + "/js/version.js"
 PROD_VERSION_URL = "https://www.ci-sound-balancing.org/js/version.js"
 CORE_PY = str(Path(__file__).resolve().parent / "update_core.py")
+# Zentrales Infrastruktur-Install-Skript (stick-files/install-infrastruktur.sh):
+# bringt die System-Infrastruktur (grow-Dienst, vbox-Guard/Drop-ins, udisks-
+# Haertung, Caddyfile, Hintergrund-Default) auf den Repo-Stand. Nach jedem
+# CImbel-Update geprueft, bei Abweichung via pkexec scharf gefahren.
+INSTALL_INFRA = str(Path(__file__).resolve().parent.parent / "install-infrastruktur.sh")
 NACH_SELBSTUPDATE_FLAG = "--nach-selbstupdate-manifest"
 
 # "Auf Updates pruefen" (apt update) ist nur sinnvoll, wenn der letzte
@@ -754,6 +759,38 @@ class UpdaterGUI:
             if rc != 0:
                 self._log("Systemdateien fehlgeschlagen (rc=" + str(rc) + ")", fehler=True)
         self._log("CImbel aktualisiert.")
+        # Nach jedem CImbel-Update die System-Infrastruktur auf Repo-Stand
+        # nachziehen (laeuft in beiden Update-Pfaden -- normal wie nach
+        # Selbst-Neustart, da _manifest_anwenden_lokal() der gemeinsame Punkt ist).
+        self._infrastruktur_abgleich()
+
+    def _infrastruktur_abgleich(self):
+        """Prueft nach dem CImbel-Update, ob die System-Infrastruktur noch dem
+        Repo-Stand entspricht (grow-Dienst, vbox-Guard + vboxadd-Drop-ins,
+        udisks-Haertung, Caddyfile, Hintergrund-Default). Die Zuordnung
+        Quelle->Zielort lebt zentral in install-infrastruktur.sh; hier nur
+        pruefen (ohne root) und NUR bei Abweichung/Fehlen scharf per pkexec --
+        so kommt die Passwortabfrage nur, wenn wirklich etwas zu installieren
+        ist."""
+        if not os.path.exists(INSTALL_INFRA):
+            return
+        self._log("Prüfe System-Infrastruktur ...")
+        p = subprocess.run(["bash", INSTALL_INFRA, "--pruefen"],
+                           capture_output=True, text=True)
+        if p.returncode == 0:
+            self._log("System-Infrastruktur auf dem neuesten Stand.")
+            return
+        # Abweichung oder fehlende Datei -> scharf installieren (Passwort nötig).
+        ausgabe = ((p.stdout or "") + (p.stderr or "")).strip()
+        if ausgabe:
+            self._log(ausgabe)
+        self._log("System-Infrastruktur weicht ab -- installiere (Passwort nötig) ...")
+        rc = subprocess.run(["pkexec", "bash", INSTALL_INFRA]).returncode
+        if rc != 0:
+            self._log("Infrastruktur-Installation fehlgeschlagen (rc=" + str(rc) + ")",
+                      fehler=True)
+        else:
+            self._log("System-Infrastruktur installiert.")
 
     def _bundle_sync_lauf(self, voll):
         """Buendel-Sync (audio.bundle/): im CImbel-Update automatisch mit (nur

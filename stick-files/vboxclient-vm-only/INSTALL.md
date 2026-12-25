@@ -5,8 +5,18 @@ Diese Dateien sorgen dafür, dass der VirtualBox-Gast-Dienst `VBoxClient-all`
 damit die Login-Meldung „VirtualBox User Session Services kann nicht laufen".
 In der Master-VM bleibt der Komfort (Auflösung/Clipboard) erhalten.
 
-Einzurichten **einmal auf dem Master**, bevor das Auslieferungs-Image gebaut
-wird.
+Zusätzlich beschränkt das Drop-in `vboxadd-vmonly.conf` (in diesem Ordner) die
+beiden per Oracle-ISO installierten systemd-Dienste `vboxadd.service` und
+`vboxadd-service.service` per `ConditionVirtualization=vm` auf die VM — sie
+scheitern sonst auf echter Hardware bei jedem Boot (Kernel-Header fehlen,
+`VBoxService: VbglR3Init VERR_FILE_NOT_FOUND`).
+
+> **Automatischer Weg (empfohlen):** Guard, `.desktop`-Override und das
+> vboxadd-Drop-in werden vom zentralen `stick-files/install-infrastruktur.sh`
+> an ihre Zielorte gebracht (ein Aufruf nach `git pull` im Master; der
+> Systempflege-Updater zieht es nach jedem CImbel-Update automatisch per
+> `pkexec` nach). Die folgenden Einzelschritte sind die
+> **Referenz-/Notfall-Dokumentation**.
 
 ## Problem
 

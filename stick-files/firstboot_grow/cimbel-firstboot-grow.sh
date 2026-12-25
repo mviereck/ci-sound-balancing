@@ -55,7 +55,16 @@ log() { echo "[firstboot-grow] $*"; }
 # Image-Bau nicht daran gedacht werden, den Marker zu entfernen.
 # Ausnahme: --trockenlauf laeuft auch in der VM durch (Test der Ziel-
 # Identifikation), er veraendert ohnehin nichts und setzt keinen Marker.
-VIRT="$(systemd-detect-virt 2>/dev/null || echo none)"
+# ACHTUNG, subtile Falle (hat einen ganzen USB-Boot gekostet):
+# systemd-detect-virt gibt auf ECHTER Hardware "none" aus UND liefert dabei
+# Exit-Code 1. Das frueher hier stehende "|| echo none" haengte deshalb ein
+# ZWEITES "none" an -> VIRT="none\nnone". Damit war [ "$VIRT" != "none" ] auf
+# echter Hardware faelschlich WAHR und der Grow stieg sofort aus (in der VM
+# unsichtbar, weil detect-virt dort "oracle" + Exit 0 liefert). Also: Exit-Code
+# nur mit "|| true" abfangen (wegen set -e) und NUR den Fall "Kommando fehlt
+# ganz" (leere Ausgabe) auf "none" abbilden.
+VIRT="$(systemd-detect-virt 2>/dev/null || true)"
+[ -n "$VIRT" ] || VIRT="none"
 if [ "$VIRT" != "none" ] && [ "$TROCKEN" -eq 0 ]; then
     log "Virtualisierung erkannt ($VIRT) -- Master-/VM-Umgebung, KEIN Grow, KEIN Marker."
     exit 0

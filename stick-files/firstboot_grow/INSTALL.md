@@ -1,8 +1,15 @@
 # Erstboot-Vergrößerung einrichten (einmalig beim Image-Bau)
 
 Diese Dateien sorgen dafür, dass sich die ext4-Datenpartition beim **ersten
-Boot** automatisch auf die volle Stickgröße vergrößert. Einzurichten **einmal
-auf dem Master**, bevor das Auslieferungs-Image gebaut wird.
+Boot** automatisch auf die volle Stickgröße vergrößert.
+
+> **Automatischer Weg (empfohlen):** Die Infrastruktur-Dateien dieses Ordners
+> werden vom zentralen Skript `stick-files/install-infrastruktur.sh` an ihre
+> Zielorte kopiert und der Dienst aktiviert — ein Aufruf nach `git pull` im
+> Master (`sudo bash stick-files/install-infrastruktur.sh`). Der
+> Systempflege-Updater ruft es nach jedem CImbel-Update automatisch im
+> Prüf-Modus und installiert bei Abweichung per `pkexec`. Die folgenden
+> Einzelschritte sind die **Referenz-/Notfall-Dokumentation**.
 
 ## Was wohin gehört
 
@@ -37,9 +44,25 @@ neben „letzte Partition des Bootmediums" + „ext4"). Label prüfen/setzen
 (ext4 erlaubt das auch gemountet):
 
 ```
-sudo e2label /dev/sdXN              # anzeigen
-sudo e2label /dev/sdXN cimbeldaten  # setzen, falls nötig
+sudo /sbin/e2label /dev/sdXN              # anzeigen
+sudo /sbin/e2label /dev/sdXN cimbeldaten  # setzen, falls nötig
 ```
+
+(`e2label` liegt in `/sbin` und ist im PATH eines normalen Users oft nicht
+sichtbar — darum mit vollem Pfad aufrufen. Es ist Teil von `e2fsprogs`.)
+
+> ⚠️ **ZWEI NAMEN PRO PARTITION — nicht verwechseln (hat schon Verwirrung
+> gekostet).** Eine GPT-Partition trägt **zwei** unabhängige „Namen":
+> - **Dateisystem-Label** (`e2label`/`ntfslabel`, in `lsblk` Spalte `LABEL`,
+>   udev `ID_FS_LABEL`). **Nur dieses liest der Grow** (`lsblk -no LABEL`).
+> - **GPT-Partitionsname** (in **gparted die Spalte „Name"**, `lsblk`
+>   `PARTLABEL`, udev `ID_PART_ENTRY_NAME`). Das Skript liest es **nicht**.
+>
+> Falle: In gparted unter „Name" gesetzte Bezeichnungen landen im
+> **GPT-Partitionsnamen**, **nicht** im FS-Label. Dann zeigt gparted den Namen
+> an, aber `e2label`/`lsblk LABEL` sind leer → der Grow bricht mit „Label ''"
+> ab. Beide auf denselben Wert setzen oder gezielt das FS-Label prüfen:
+> `lsblk -o NAME,FSTYPE,LABEL,PARTLABEL /dev/sdX`.
 
 ## Einrichtung (als root auf dem Master)
 

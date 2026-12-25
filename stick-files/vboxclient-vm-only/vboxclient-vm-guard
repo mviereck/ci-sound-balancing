@@ -25,7 +25,16 @@
 # das home-Override).
 set -euo pipefail
 
-VIRT="$(systemd-detect-virt 2>/dev/null || echo none)"
+# ACHTUNG, subtile Falle (identisch zum firstboot-grow-Dienst):
+# systemd-detect-virt gibt auf ECHTER Hardware "none" aus UND Exit-Code 1. Ein
+# "|| echo none" haengte deshalb ein ZWEITES "none" an -> VIRT="none\nnone".
+# Damit war [ "$VIRT" = "none" ] auf echter Hardware faelschlich FALSCH und der
+# Wrapper startete VBoxClient-all AUF ECHTER HARDWARE (Login-Fehlermeldung) --
+# genau das Gegenteil des Gewollten. In der VM unsichtbar (detect-virt=oracle,
+# Exit 0). Darum Exit-Code nur mit "|| true" abfangen und leere Ausgabe (fehlt
+# das Kommando) auf "none" abbilden.
+VIRT="$(systemd-detect-virt 2>/dev/null || true)"
+[ -n "$VIRT" ] || VIRT="none"
 if [ "$VIRT" = "none" ]; then
     # Echte Hardware -- kein VirtualBox-Host, nichts zu starten.
     exit 0
