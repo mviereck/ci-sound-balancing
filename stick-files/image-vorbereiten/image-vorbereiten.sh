@@ -21,8 +21,9 @@
 # Reihenfolge-Invarianten im Konsolen-Teil:
 #   - C (skel neu) MUSS nach A laufen, sonst wandern geloeschte Daten ueber den
 #     alten skel doch ins Image (skel = Kopie des home).
-#   - Z (SSH kappen) ist der ALLERLETZTE Schritt, nach Snapshot-Bestaetigung;
-#     danach kein SSH mehr zur VM.
+#   - Z (SSH kappen + Guest Additions deinstallieren) ist der ALLERLETZTE
+#     Schritt, nach Snapshot-Bestaetigung; danach kein SSH mehr zur VM und keine
+#     Guest Additions mehr (Master-Komfort nur noch im Snapshot).
 #
 # Danach: VM herunterfahren, dann am Dev-Rechner
 #   sudo .scripts/wartung/stick-image-bauen.sh
@@ -300,11 +301,17 @@ else
   warn "skel NICHT neu erzeugt -- Image traegt evtl. alten home-Stand!"
 fi
 
-# ----- Z) SSH kappen (allerletzter Schritt) ---------------------------------
-log "Z) SSH-Zugang entfernen (allerletzter Schritt)"
-if manuelles_tor "VM-Snapshot gemacht? Danach KEIN SSH mehr moeglich!" \
+# ----- Z) SSH kappen + Guest Additions entfernen (allerletzter Schritt) ------
+# Beides hinter DERSELBEN Snapshot-Bestaetigung: nach dem Snapshot ist die VM
+# "verbraucht" (kein SSH, keine Additions), der Snapshot ist der einzige
+# Rueckweg -- so bleibt der Master-Komfort (Aufloesung/Clipboard) im Snapshot
+# erhalten, das ausgelieferte Image traegt aber weder SSH noch Guest Additions.
+log "Z) SSH-Zugang UND Guest Additions entfernen (allerletzter Schritt)"
+if manuelles_tor "VM-Snapshot gemacht? Danach KEIN SSH + keine Guest Additions mehr!" \
 "Jetzt in VirtualBox einen Snapshot der VM erstellen -- einziger Rueckweg.
-Gleich werden SSH-Host-Keys geloescht und openssh-server entfernt.
+Gleich werden SSH-Host-Keys geloescht, openssh-server entfernt UND die
+VirtualBox Guest Additions deinstalliert (sonst melden sie sich beim Login auf
+echter Hardware). Der Master-Komfort bleibt NUR ueber den Snapshot erhalten.
 Bestaetige NUR, wenn der Snapshot existiert."; then
   log "Z1  SSH-Host-Keys loeschen"
   if [ "$TROCKEN" -eq 1 ]; then
@@ -314,8 +321,36 @@ Bestaetige NUR, wenn der Snapshot existiert."; then
   fi
   log "Z2  openssh-server entfernen (purge)"
   run_root apt-get purge -y openssh-server
+
+  log "Z3  VirtualBox Guest Additions deinstallieren (ISO-Installer-uninstall)"
+  # Per Oracle-ISO installiert -> KEIN apt-Paket. Der Installer legt
+  # /opt/VBoxGuestAdditions-<ver>/uninstall.sh an (stoppt die vboxadd-Dienste
+  # und loescht alle Additions-Dateien samt Paket-Autostart). Versions-Glob,
+  # nicht hartkodiert.
+  GA_UNINST="$(ls -d /opt/VBoxGuestAdditions-*/uninstall.sh 2>/dev/null | head -n1)"
+  if [ -z "$GA_UNINST" ]; then
+    info "keine Guest-Additions-uninstall.sh gefunden -- schon entfernt, uebersprungen."
+  elif [ "$TROCKEN" -eq 1 ]; then
+    printf '  [trocken] sudo sh %s  (+ VM-Guard-Reste entfernen)\n' "$GA_UNINST"
+  else
+    if sudo sh "$GA_UNINST"; then
+      ok "Guest Additions deinstalliert"
+    else
+      warn "Guest-Additions-uninstall meldete Fehler -- Ausgabe oben pruefen."
+    fi
+    # Reste des frueheren VM-Guard-/Gate-Konzepts (durch die Deinstallation
+    # gegenstandslos) mitnehmen, damit kein toter VBox-Autostart zurueckbleibt.
+    sudo rm -f /usr/local/bin/vboxclient-vm-guard \
+               /etc/xdg/autostart/vboxclient.desktop \
+               "$HOME/.config/autostart/vboxclient.desktop" \
+               /usr/local/share/cimbel-skel/.config/autostart/vboxclient.desktop 2>/dev/null
+    sudo rm -rf /etc/systemd/system/vboxadd.service.d \
+                /etc/systemd/system/vboxadd-service.service.d 2>/dev/null
+    ok "VM-Guard-Reste entfernt"
+  fi
 else
-  warn "SSH-Entfernen uebersprungen -- Image traegt noch openssh-server (offener Port)!"
+  warn "SSH-/Additions-Entfernen uebersprungen -- Image traegt noch openssh-server \
+(offener Port) UND die Guest Additions (Login-Meldung auf echter Hardware)!"
 fi
 
 # ----- Abschluss ------------------------------------------------------------

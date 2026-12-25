@@ -50,19 +50,9 @@ DATEIEN=(
   "$SF/firstboot_grow/cimbel-firstboot-grow.sh|/usr/local/sbin/cimbel-firstboot-grow.sh|755"
   "$SF/firstboot_grow/cimbel-firstboot-grow.service|/etc/systemd/system/cimbel-firstboot-grow.service|644"
   "$SF/firstboot_grow/mount_options.conf|/etc/udisks2/mount_options.conf|644"
-  "$SF/vboxclient-vm-only/vboxclient-vm-guard|/usr/local/bin/vboxclient-vm-guard|755"
-  "$SF/vboxclient-vm-only/vboxadd-vmonly.conf|/etc/systemd/system/vboxadd.service.d/override.conf|644"
-  "$SF/vboxclient-vm-only/vboxadd-vmonly.conf|/etc/systemd/system/vboxadd-service.service.d/override.conf|644"
   "$SF/Caddyfile|/etc/caddy/Caddyfile|644"
   "$REPO/assets/images/CImbel_USB_bg4.png|/usr/share/images/desktop-base/cimbel-background.png|644"
 )
-
-# home-/skel-gebundene Datei (user-eigen): QUELLE|REL_IM_HOME
-HG_QUELLE="$SF/vboxclient-vm-only/vboxclient.desktop"
-HG_REL=".config/autostart/vboxclient.desktop"
-SKEL="/usr/local/share/cimbel-skel"
-HOME_CIMBEL="/home/cimbel"
-USER_CIMBEL="cimbel"
 
 # Hintergrund-Alternative (Nicht-Datei-Zustand)
 BG_ZIEL="/usr/share/images/desktop-base/cimbel-background.png"
@@ -100,26 +90,7 @@ main_pruefen_oder_scharf() {
     datei_sync "$src" "$dst" "$mode"
   done
 
-  # 2) home-/skel-Datei (skel + laufendes home)
-  local skel_dst="$SKEL/$HG_REL" home_dst="$HOME_CIMBEL/$HG_REL"
-  if [ "$(hash_of "$HG_QUELLE")" = "$(hash_of "$skel_dst")" ]; then
-    ok "aktuell: $skel_dst"
-  elif [ "$MODE_PRUEFEN" -eq 1 ]; then
-    chg "weicht ab/fehlt: $skel_dst"
-  else
-    install -D -m 644 "$HG_QUELLE" "$skel_dst"
-    ok "installiert: $skel_dst"
-  fi
-  if [ "$(hash_of "$HG_QUELLE")" = "$(hash_of "$home_dst")" ]; then
-    ok "aktuell: $home_dst"
-  elif [ "$MODE_PRUEFEN" -eq 1 ]; then
-    chg "weicht ab/fehlt: $home_dst"
-  else
-    install -D -m 644 -o "$USER_CIMBEL" -g "$USER_CIMBEL" "$HG_QUELLE" "$home_dst"
-    ok "installiert: $home_dst"
-  fi
-
-  # 3) Grow-Dienst enabled? Nur relevant, SOLANGE der Grow noch nicht lief.
+  # 2) Grow-Dienst enabled? Nur relevant, SOLANGE der Grow noch nicht lief.
   # Nach erfolgreichem Grow setzt der Dienst den Marker und disabled sich selbst
   # -- dann ist "nicht enabled" korrekt und darf KEINE Abweichung sein (sonst
   # meldet --pruefen bei jedem Update eine Schein-Abweichung -> pkexec-Prompt).
@@ -133,7 +104,7 @@ main_pruefen_oder_scharf() {
     systemctl enable "$GROW_UNIT" && ok "enabled: $GROW_UNIT"
   fi
 
-  # 4) Hintergrund-Alternative aktiv auf CImbel-Bild?
+  # 3) Hintergrund-Alternative aktiv auf CImbel-Bild?
   if [ "$(readlink -f /etc/alternatives/desktop-background 2>/dev/null)" = "$BG_ZIEL" ]; then
     ok "Hintergrund-Default = CImbel-Bild"
   elif [ "$MODE_PRUEFEN" -eq 1 ]; then
@@ -154,7 +125,7 @@ main_pruefen_oder_scharf
 if [ "$MODE_PRUEFEN" -eq 0 ]; then
   log "systemd + Dienste nachziehen"
   systemctl daemon-reload || true
-  # vboxadd-Drop-ins wirken erst nach daemon-reload; Caddy neu laden, falls aktiv.
+  # Caddy neu laden, falls die Caddyfile aktualisiert wurde und der Dienst laeuft.
   systemctl reload caddy.service 2>/dev/null || true
   ok "daemon-reload erledigt"
 fi
