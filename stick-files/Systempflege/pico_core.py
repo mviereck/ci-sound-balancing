@@ -223,7 +223,15 @@ def satz_herunterladen(datei):
             name = s.get(feld)
             if name and name not in schon:
                 schon.add(name)
-                _download(WEBSPACE + name, os.path.join(LOKAL, name))
+                ziel = os.path.join(LOKAL, name)
+                _download(WEBSPACE + name, ziel)
+                # GUI-Binary ausfuehrbar machen: der Desktop-Starter ruft die
+                # heruntergeladene GUI direkt; ohne +x schlaegt der Start mit
+                # "fehlende Berechtigung" fehl. (_gui_aktiv_setzen chmod't zwar
+                # die -aktuell-Kopie, aber das greift erst nach einem Flash --
+                # die geladenen Binaries muessen schon selbst ausfuehrbar sein.)
+                if feld == "gui":
+                    os.chmod(ziel, 0o755)
     # Satz-Datei zuletzt schreiben -> erst nach vollstaendigem Download gilt
     # der Stick als auf diesem Satz(-Stand).
     _download(WEBSPACE + VERSIONSDATEI, os.path.join(LOKAL, VERSIONSDATEI))
