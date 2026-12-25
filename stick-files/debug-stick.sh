@@ -142,7 +142,10 @@ sub "WLAN-Hardware (lspci/lsusb):"
 { lspci 2>/dev/null | grep -iE 'network|wireless'; lsusb 2>/dev/null | grep -iE 'wlan|wireless|802\.11'; } | sed 's/^/        /'
 sub "rfkill:"; rfkill list 2>/dev/null | sed 's/^/        /'
 sub "Firmware-Ladefehler im Kernel-Log (leer = gut):"
-FWERR="$(R dmesg 2>/dev/null | grep -iE 'firmware.*fail|failed to load .*ucode|Direct firmware load.*failed' | tail -15)"
+# iwl-debug-yoyo.bin ist eine OPTIONALE iwlwifi-Debug-Firmware, die regulaer
+# fehlt und nichts bewirkt (die eigentliche *.ucode laedt trotzdem) -> kein
+# echtes Problem, darum ausfiltern.
+FWERR="$(R dmesg 2>/dev/null | grep -iE 'firmware.*fail|failed to load .*ucode|Direct firmware load.*failed' | grep -viE 'yoyo' | tail -15)"
 if [ -n "$FWERR" ]; then
   bad "Firmware-Ladefehler vorhanden:"; echo "$FWERR" | sed 's/^/        /'
 else

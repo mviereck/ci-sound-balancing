@@ -67,6 +67,9 @@ USER_CIMBEL="cimbel"
 # Hintergrund-Alternative (Nicht-Datei-Zustand)
 BG_ZIEL="/usr/share/images/desktop-base/cimbel-background.png"
 GROW_UNIT="cimbel-firstboot-grow.service"
+# Nach erfolgreichem Grow setzt der Dienst diesen Marker UND disabled sich
+# selbst -- "nicht enabled" ist dann der gewollte Endzustand (s. Block 3).
+GROW_MARKER="/var/lib/cimbel/firstboot-grow-done"
 
 # ----- Vergleichs-/Kopier-Helfer --------------------------------------------
 hash_of() { [ -f "$1" ] && sha256sum "$1" 2>/dev/null | cut -d' ' -f1 || echo "FEHLT"; }
@@ -116,8 +119,13 @@ main_pruefen_oder_scharf() {
     ok "installiert: $home_dst"
   fi
 
-  # 3) Grow-Dienst enabled?
-  if [ -L "/etc/systemd/system/multi-user.target.wants/$GROW_UNIT" ]; then
+  # 3) Grow-Dienst enabled? Nur relevant, SOLANGE der Grow noch nicht lief.
+  # Nach erfolgreichem Grow setzt der Dienst den Marker und disabled sich selbst
+  # -- dann ist "nicht enabled" korrekt und darf KEINE Abweichung sein (sonst
+  # meldet --pruefen bei jedem Update eine Schein-Abweichung -> pkexec-Prompt).
+  if [ -e "$GROW_MARKER" ]; then
+    ok "Grow bereits erledigt (Marker) -- Dienst-Disable korrekt"
+  elif [ -L "/etc/systemd/system/multi-user.target.wants/$GROW_UNIT" ]; then
     ok "Dienst enabled: $GROW_UNIT"
   elif [ "$MODE_PRUEFEN" -eq 1 ]; then
     chg "Dienst NICHT enabled: $GROW_UNIT"
