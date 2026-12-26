@@ -103,7 +103,7 @@ Wer nur auf einer Seite ein CI trägt, und auf der anderen Seite noch natürlich
    - Neuen USB Stick an einen USB 3 Port einstecken (oft innen blau). (Andere USB Sticks ggf. raus)
    - balena-etcher starten.
    - *Flash from URL* wählen.
-   - Adresse https://ci-sound-balancing.org/usb-stick/cimbel-usb.img eintragen.
+   - Adresse https://ci-sound-balancing.org/usb-stick/cimbel-usb.img.gz eintragen.
    - *Select target* anklicken und USB Stick auswählen. (Der Raspberry-USB-Stick wird hier angezeigt mit "General SU_BEMO...R".)
    - *Flash* anklicken. (Es werden 3 Gigabyte heruntergeladen, das dauert einige Zeit.)
 
